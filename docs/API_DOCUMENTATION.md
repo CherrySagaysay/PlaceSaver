@@ -381,3 +381,46 @@ PUT /api/places/1
 - The updated place includes an `image_url`, or `null` if it has no image.
 - A `PlaceChanged` event is broadcast when a place is updated.
 - Returns 404 if the place does not exist or does not belong to the authenticated user.
+
+
+## 9. Delete a Place
+
+Deletes an existing place owned by the currently authenticated user.
+
+- **Method:** DELETE
+- **Endpoint:** `/places/{place}`
+- **Authentication:** Required
+
+### URL Parameter
+
+| Parameter | Description |
+|---|---|
+| `place` | ID of the place to delete |
+
+### Request Headers
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+### Example Request
+
+```http
+DELETE /api/places/1
+```
+
+### Successful Response (200)
+
+```json
+{
+    "message": "Place deleted successfully."
+}
+```
+
+### Description
+
+- Deletes the specified place from the authenticated user's account.
+- If the place has an uploaded image, the stored image file is also deleted.
+- A `PlaceChanged` event is broadcast when a place is deleted.
+- Returns 404 if the place does not exist or does not belong to the authenticated user.
