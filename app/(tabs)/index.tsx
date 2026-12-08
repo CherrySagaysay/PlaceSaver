@@ -16,7 +16,13 @@ import { useState } from "react";
 import PlaceCard from "../../components/PlaceCard";
 
 export default function HomeScreen() {
-  const { places, isLoading } = usePlaces();
+  const {
+    places,
+    isLoading,
+    isRefreshing,
+    error,
+    refreshPlaces,
+  } = usePlaces();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const { width } = useWindowDimensions();
