@@ -260,3 +260,58 @@ GET /api/places/1
 - The place must belong to the authenticated user.
 - If the place does not exist or belongs to another user, the API returns a 404 Not Found response.
 - The `image_url` is `null` when the place has no uploaded image.
+
+
+## 7. Create a Place
+
+Creates a new place for the currently authenticated user.
+
+- **Method:** POST
+- **Endpoint:** `/places`
+- **Authentication:** Required
+- **Content-Type:** `multipart/form-data`
+
+### Request Headers
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+### Request Parameters
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | Yes | Name of the place (maximum 255 characters) |
+| `address` | string | Yes | Address of the place (maximum 255 characters) |
+| `category` | string | Yes | Place category (maximum 100 characters) |
+| `notes` | string | No | Additional notes |
+| `image` | file | No | Place image (maximum 5 MB) |
+
+### Successful Response (201)
+
+```json
+{
+    "message": "Place created successfully.",
+    "place": {
+        "id": 1,
+        "name": "Mountain View",
+        "address": "Cebu City",
+        "category": "Nature",
+        "notes": "Beautiful place to visit.",
+        "image_path": "places/example.jpg",
+        "image_url": "http://YOUR_SERVER_IP:8000/storage/places/example.jpg"
+    }
+}
+```
+
+### Description
+
+- Creates a place under the currently authenticated user's account.
+- The `name`, `address`, and `category` fields are required.
+- The `notes` field is optional. If omitted, it is saved as an empty string.
+- The `image` field is optional and accepts image files up to 5 MB.
+- Uploaded images are stored in the public storage directory under `places`.
+- The API returns the created place with its generated `image_url`.
+- A `PlaceChanged` event is broadcast when a place is created.
+
