@@ -238,12 +238,23 @@ export default function AddPlaceScreen() {
                             style={({ pressed }) => [
                                 styles.photoButton,
                                 pressed && styles.pressed,
+                                isPickingImage && styles.disabledButton,
                             ]}
                             onPress={pickImage}
+                            disabled={isPickingImage || isSaving}
                         >
-                            <ImagePlus size={21} color="#0D9488" />
+                            {isPickingImage ? (
+                                <ActivityIndicator size="small" color="#0D9488" />
+                            ) : (
+                                <ImagePlus size={21} color="#0D9488" />
+                            )}
+
                             <Text style={styles.photoButtonText}>
-                                {image ? "Change Photo" : "Choose Photo"}
+                                {isPickingImage
+                                    ? "Processing Photo..."
+                                    : image
+                                        ? "Change Photo"
+                                        : "Choose Photo"}
                             </Text>
                         </Pressable>
 
