@@ -360,6 +360,9 @@ const [error, setError] = useState<string | null>(null);
       value={{
         places,
         isLoading,
+        isRefreshing,
+        error,
+        refreshPlaces,
         addPlace,
         updatePlace,
         deletePlace,
