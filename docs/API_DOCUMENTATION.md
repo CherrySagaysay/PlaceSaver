@@ -315,3 +315,69 @@ Accept: application/json
 - The API returns the created place with its generated `image_url`.
 - A `PlaceChanged` event is broadcast when a place is created.
 
+
+## 8. Update a Place
+
+Updates an existing place owned by the currently authenticated user.
+
+- **Method:** PUT or PATCH
+- **Endpoint:** `/places/{place}`
+- **Authentication:** Required
+- **Content-Type:** `multipart/form-data` when uploading an image
+
+### URL Parameter
+
+| Parameter | Description |
+|---|---|
+| `place` | ID of the place to update |
+
+### Request Headers
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+### Request Parameters
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | No | Updated place name |
+| `address` | string | No | Updated address |
+| `category` | string | No | Updated category |
+| `notes` | string | No | Updated notes |
+| `image` | file | No | New image (maximum 5 MB) |
+
+Only the fields being updated need to be included. If provided, `name`, `address`, and `category` cannot be empty.
+
+### Example Request
+
+```http
+PUT /api/places/1
+```
+
+### Successful Response (200)
+
+```json
+{
+    "message": "Place updated successfully.",
+    "place": {
+        "id": 1,
+        "name": "Updated Mountain View",
+        "address": "Cebu City",
+        "category": "Nature",
+        "notes": "Updated notes",
+        "image_path": "places/example.jpg",
+        "image_url": "http://YOUR_SERVER_IP:8000/storage/places/example.jpg"
+    }
+}
+```
+
+### Description
+
+- Updates only the fields included in the request.
+- The place must belong to the currently authenticated user.
+- If a new image is uploaded, the previous stored image is deleted.
+- The updated place includes an `image_url`, or `null` if it has no image.
+- A `PlaceChanged` event is broadcast when a place is updated.
+- Returns 404 if the place does not exist or does not belong to the authenticated user.
