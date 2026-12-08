@@ -51,6 +51,18 @@ export default function HomeScreen() {
         data={filteredPlaces}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              void refreshPlaces().catch(() => {});
+            }}
+            tintColor="#0D9488"
+            colors={["#0D9488"]}
+            title="Refreshing your places..."
+            titleColor="#64748B"
+          />
+        }
         ListHeaderComponent={
           <View>
             <View style={styles.topHeader}>
