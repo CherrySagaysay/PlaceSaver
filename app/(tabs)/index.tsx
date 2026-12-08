@@ -196,20 +196,32 @@ export default function HomeScreen() {
               <Text style={styles.emptyIconText}>⌖</Text>
             </View>
 
+            {isLoading && (
+              <ActivityIndicator
+                size="large"
+                color="#0D9488"
+                style={{ marginBottom: 12 }}
+              />
+            )}
+
             <Text style={styles.emptyTitle}>
               {isLoading
                 ? "Loading your places..."
-                : search.trim()
-                  ? "No places found"
-                  : "Your collection starts here"}
+                : error && places.length === 0
+                  ? "Couldn't load your places"
+                  : search.trim()
+                    ? "No places found"
+                    : "Your collection starts here"}
             </Text>
 
             <Text style={styles.emptyText}>
               {isLoading
                 ? "Please wait while your places are being loaded."
-                : search.trim()
-                  ? "Try another search term or clear your search."
-                  : "Save your favorite destinations and keep your memories organized."}
+                : error && places.length === 0
+                  ? "Please check your connection and try again."
+                  : search.trim()
+                    ? "Try another search term or clear your search."
+                    : "Save your favorite destinations and keep your memories organized."}
             </Text>
 
             {!isLoading && !search.trim() && (
