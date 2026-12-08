@@ -24,3 +24,32 @@ The main objective of PlaceSaver is to develop a mobile application that helps u
 4. To organize saved places through categories.
 5. To allow users to attach images and notes to their saved places.
 6. To integrate the mobile application with a Laravel backend for data management and authentication.
+
+
+## Features and Functionalities
+
+PlaceSaver provides the following main features:
+
+### 1. Add Places
+Users can save new places by entering the place name, address, category, notes, and an optional image.
+
+### 2. View Saved Places
+Users can browse their saved places and view the details of each record.
+
+### 3. Edit Places
+Users can update the information of their previously saved places.
+
+### 4. Delete Places
+Users can remove places they no longer want to keep.
+
+### 5. Place Categories
+Users can organize their saved places based on categories for easier browsing.
+
+### 6. Image Support
+Users can attach images to their saved places to make each record more informative.
+
+### 7. User Authentication
+Users can register and log in to access their accounts and manage their own saved places.
+
+### 8. Backend Integration
+The mobile application communicates with a Laravel backend through RESTful API endpoints to manage user accounts and place records.
