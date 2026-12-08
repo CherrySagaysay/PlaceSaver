@@ -52,7 +52,7 @@ export default function DetailsScreen() {
           View information about your saved place.
         </Text>
 
-        {place ? (
+        {place && !showDeleteSuccess ? (
           <View style={styles.card}>
             {place.image && (
               <Pressable onPress={() => setShowImage(true)}>
@@ -71,13 +71,11 @@ export default function DetailsScreen() {
 
             <View style={styles.infoSection}>
               <Text style={styles.infoLabel}>Address</Text>
-
               <Text style={styles.infoText}>{place.address}</Text>
             </View>
 
             <View style={styles.infoSection}>
               <Text style={styles.infoLabel}>Category</Text>
-
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>
                   {place.category}
@@ -87,24 +85,22 @@ export default function DetailsScreen() {
 
             <View style={styles.infoSection}>
               <Text style={styles.infoLabel}>Notes</Text>
-
               <Text style={styles.infoText}>
                 {place.notes || "No notes added."}
               </Text>
             </View>
           </View>
-        ) : (
+        ) : !showDeleteSuccess ? (
           <View style={styles.notFoundCard}>
             <Text style={styles.notFoundTitle}>
               Place not found
             </Text>
 
             <Text style={styles.notFoundText}>
-              This place may have been deleted or is no longer
-              available.
+              This place may have been deleted or is no longer available.
             </Text>
           </View>
-        )}
+        ) : null}
 
         {place && (
           <View style={styles.actions}>
@@ -200,13 +196,13 @@ export default function DetailsScreen() {
               </Text>
 
               <Pressable
-                style={styles.confirmDeleteButton}
+                style={styles.successButton}
                 onPress={() => {
                   setShowDeleteSuccess(false);
                   router.replace("/");
                 }}
               >
-                <Text style={styles.confirmDeleteText}>
+                <Text style={styles.successButtonText}>
                   OK
                 </Text>
               </Pressable>
@@ -491,6 +487,21 @@ const styles = StyleSheet.create({
   },
 
   confirmDeleteText: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+
+  successButton: {
+    width: "100%",
+    paddingVertical: 13,
+    borderRadius: 12,
+    backgroundColor: "#DC2626",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  successButtonText: {
     fontSize: 15,
     fontWeight: "bold",
     color: "#FFFFFF",
