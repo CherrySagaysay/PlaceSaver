@@ -1,3 +1,4 @@
+
 import {
   Pressable,
   Text,
@@ -23,6 +24,7 @@ export default function HomeScreen() {
     error,
     refreshPlaces,
   } = usePlaces();
+
   const router = useRouter();
   const [search, setSearch] = useState("");
   const { width } = useWindowDimensions();
@@ -51,11 +53,12 @@ export default function HomeScreen() {
         data={filteredPlaces}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={() => {
-              void refreshPlaces().catch(() => {});
+              void refreshPlaces().catch(() => { });
             }}
             tintColor="#0D9488"
             colors={["#0D9488"]}
@@ -66,11 +69,18 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View>
             <View style={styles.topHeader}>
-              <View>
-                <Text style={styles.greeting}>YOUR PERSONAL COLLECTION</Text>
-                <Text style={styles.title}>Discover your places.</Text>
+              <View style={styles.headerTextContainer}>
+                <Text style={styles.greeting}>
+                  YOUR PERSONAL COLLECTION
+                </Text>
+
+                <Text style={styles.title}>
+                  Every place has{"\n"}a story.
+                </Text>
+
                 <Text style={styles.subtitle}>
-                  Keep the places that matter to you, all in one place.
+                  Keep your favorite destinations close
+                  and your memories in one place.
                 </Text>
               </View>
 
@@ -81,9 +91,10 @@ export default function HomeScreen() {
 
             <View style={styles.searchContainer}>
               <Text style={styles.searchIcon}>⌕</Text>
+
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search places, addresses, categories..."
+                placeholder="Find your favorite places..."
                 placeholderTextColor="#94A3B8"
                 value={search}
                 onChangeText={setSearch}
@@ -100,21 +111,29 @@ export default function HomeScreen() {
             {error && (
               <View style={styles.errorBanner}>
                 <View style={styles.errorMessageContainer}>
-                  <Text style={styles.errorTitle}>Couldn't refresh places</Text>
+                  <Text style={styles.errorTitle}>
+                    Couldn't refresh places
+                  </Text>
+
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
-            
+
                 <Pressable
                   style={styles.retryButton}
                   onPress={() => {
-                    void refreshPlaces().catch(() => {});
+                    void refreshPlaces().catch(() => { });
                   }}
                   disabled={isRefreshing}
                 >
                   {isRefreshing ? (
-                    <ActivityIndicator size="small" color="#0D9488" />
+                    <ActivityIndicator
+                      size="small"
+                      color="#0D9488"
+                    />
                   ) : (
-                    <Text style={styles.retryButtonText}>Retry</Text>
+                    <Text style={styles.retryButtonText}>
+                      Retry
+                    </Text>
                   )}
                 </Pressable>
               </View>
@@ -123,9 +142,12 @@ export default function HomeScreen() {
             <View style={styles.summaryCard}>
               <View style={styles.summaryTop}>
                 <View>
-                  <Text style={styles.summaryLabel}>SAVED PLACES</Text>
+                  <Text style={styles.summaryLabel}>
+                    YOUR COLLECTION
+                  </Text>
+
                   <Text style={styles.summaryDescription}>
-                    Your personal collection
+                    Little places, big memories.
                   </Text>
                 </View>
 
@@ -135,10 +157,21 @@ export default function HomeScreen() {
               </View>
 
               <View style={styles.summaryBottom}>
-                <Text style={styles.totalText}>{places.length}</Text>
-                <Text style={styles.summaryFooter}>
-                  {places.length === 1 ? "place saved" : "places saved"}
+                <Text style={styles.totalText}>
+                  {places.length}
                 </Text>
+
+                <View style={styles.summaryInfo}>
+                  <Text style={styles.summaryFooter}>
+                    {places.length === 1
+                      ? "place saved"
+                      : "places saved"}
+                  </Text>
+
+                  <Text style={styles.summarySmall}>
+                    YOUR PERSONAL TRAVEL COLLECTION
+                  </Text>
+                </View>
               </View>
             </View>
 
@@ -150,7 +183,11 @@ export default function HomeScreen() {
                 ]}
                 onPress={() => router.push("/add")}
               >
-                <Text style={styles.primaryButtonText}>＋ Add a Place</Text>
+                <Text style={styles.actionIcon}>＋</Text>
+
+                <Text style={styles.primaryButtonText}>
+                  Add a Place
+                </Text>
               </Pressable>
 
               <Pressable
@@ -160,19 +197,36 @@ export default function HomeScreen() {
                 ]}
                 onPress={() => router.push("/categories")}
               >
+                <Text style={styles.actionIconSecondary}>
+                  ◈
+                </Text>
+
                 <Text style={styles.secondaryButtonText}>
-                  Browse Categories
+                  Categories
                 </Text>
               </Pressable>
             </View>
 
             <View style={styles.sectionHeader}>
               <View>
-                <Text style={styles.sectionTitle}>Your Places</Text>
+                <Text style={styles.sectionEyebrow}>
+                  YOUR LITTLE COLLECTION
+                </Text>
+
+                <Text style={styles.sectionTitle}>
+                  Your Places
+                </Text>
+
                 <Text style={styles.sectionSubtitle}>
                   {search.trim()
                     ? `${filteredPlaces.length} matching results`
-                    : "All your saved destinations"}
+                    : "All the places worth remembering"}
+                </Text>
+              </View>
+
+              <View style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>
+                  {filteredPlaces.length}
                 </Text>
               </View>
             </View>
@@ -189,7 +243,9 @@ export default function HomeScreen() {
             }
           />
         )}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={() => (
+          <View style={styles.separator} />
+        )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIcon}>
@@ -211,7 +267,7 @@ export default function HomeScreen() {
                   ? "Couldn't load your places"
                   : search.trim()
                     ? "No places found"
-                    : "Your collection starts here"}
+                    : "Your story starts here"}
             </Text>
 
             <Text style={styles.emptyText}>
@@ -221,7 +277,7 @@ export default function HomeScreen() {
                   ? "Please check your connection and try again."
                   : search.trim()
                     ? "Try another search term or clear your search."
-                    : "Save your favorite destinations and keep your memories organized."}
+                    : "Start collecting the places you love. Your next favorite destination is waiting."}
             </Text>
 
             {!isLoading && !search.trim() && (
@@ -229,7 +285,9 @@ export default function HomeScreen() {
                 style={styles.emptyButton}
                 onPress={() => router.push("/add")}
               >
-                <Text style={styles.primaryButtonText}>＋ Save Your First Place</Text>
+                <Text style={styles.primaryButtonText}>
+                  ＋ Save Your First Place
+                </Text>
               </Pressable>
             )}
           </View>
@@ -242,260 +300,365 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F7F9FC",
+    backgroundColor: "#F5F8F7",
   },
+
   list: {
     flex: 1,
   },
+
   content: {
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 36,
+    paddingTop: 25,
+    paddingBottom: 40,
   },
+
   wideContent: {
     width: "100%",
     maxWidth: 850,
     alignSelf: "center",
   },
+
   topHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 27,
   },
+
+  headerTextContainer: {
+    flex: 1,
+    paddingRight: 10,
+  },
+
   greeting: {
     color: "#0D9488",
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 1.5,
-    marginBottom: 8,
+    letterSpacing: 2,
+    marginBottom: 11,
   },
+
   title: {
-    color: "#172B4D",
-    fontSize: 29,
-    fontWeight: "800",
-    letterSpacing: -0.8,
+    color: "#173B36",
+    fontSize: 33,
+    fontWeight: "900",
+    letterSpacing: -1.1,
+    lineHeight: 39,
   },
+
   subtitle: {
-    color: "#718096",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 7,
-    maxWidth: 290,
+    color: "#71817F",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 10,
+    maxWidth: 285,
   },
+
   logoCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: "#DDF5F1",
+    width: 53,
+    height: 53,
+    borderRadius: 19,
+    backgroundColor: "#DDF2ED",
     justifyContent: "center",
     alignItems: "center",
   },
+
   logoIcon: {
-    fontSize: 29,
+    fontSize: 30,
     color: "#0D9488",
     fontWeight: "700",
   },
+
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E7EDF3",
-    borderRadius: 15,
-    paddingHorizontal: 14,
-    height: 54,
-    marginBottom: 20,
+    borderColor: "#E5ECE9",
+    borderRadius: 17,
+    paddingHorizontal: 15,
+    height: 57,
+    marginBottom: 22,
+    shadowColor: "#183B36",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.035,
+    shadowRadius: 8,
+    elevation: 1,
   },
+
   searchIcon: {
     color: "#0D9488",
-    fontSize: 27,
-    marginRight: 10,
+    fontSize: 28,
+    marginRight: 11,
   },
+
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: "#172B4D",
+    color: "#173B36",
     paddingVertical: 10,
   },
+
   clearText: {
     color: "#0D9488",
     fontWeight: "700",
     fontSize: 12,
     paddingLeft: 8,
   },
+
   summaryCard: {
-    backgroundColor: "#E2F4F1",
-    borderRadius: 20,
-    padding: 21,
+    backgroundColor: "#DDF1EB",
+    borderRadius: 23,
+    padding: 22,
     marginBottom: 18,
+    overflow: "hidden",
   },
+
   summaryTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
+
   summaryLabel: {
-    color: "#287A72",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.2,
+    color: "#28776E",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.7,
   },
+
   summaryDescription: {
-    color: "#668B86",
+    color: "#638C84",
     fontSize: 12,
-    marginTop: 5,
+    marginTop: 6,
   },
+
   summaryIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: "#C6EAE4",
+    width: 45,
+    height: 45,
+    borderRadius: 16,
+    backgroundColor: "#C6E7DE",
     alignItems: "center",
     justifyContent: "center",
   },
+
   summaryIconText: {
-    fontSize: 23,
+    fontSize: 24,
     color: "#0D9488",
   },
+
   summaryBottom: {
     flexDirection: "row",
-    alignItems: "baseline",
-    marginTop: 12,
+    alignItems: "center",
+    marginTop: 16,
   },
+
   totalText: {
-    fontSize: 39,
-    fontWeight: "800",
+    fontSize: 46,
+    lineHeight: 54,
+    fontWeight: "900",
     color: "#11675F",
+    letterSpacing: -1.5,
   },
+
+  summaryInfo: {
+    marginLeft: 12,
+  },
+
   summaryFooter: {
-    color: "#56817B",
-    fontSize: 13,
-    marginLeft: 9,
+    color: "#36796F",
+    fontSize: 14,
+    fontWeight: "700",
   },
+
+  summarySmall: {
+    color: "#72968F",
+    fontSize: 9,
+    letterSpacing: 1,
+    marginTop: 5,
+  },
+
   actionRow: {
-    gap: 10,
-    marginBottom: 29,
+    gap: 11,
+    marginBottom: 31,
   },
+
   primaryButton: {
-    minHeight: 51,
+    minHeight: 53,
+    flexDirection: "row",
     backgroundColor: "#0D9488",
-    borderRadius: 14,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
+    gap: 8,
   },
+
+  actionIcon: {
+    color: "#FFFFFF",
+    fontSize: 21,
+    fontWeight: "600",
+  },
+
   primaryButtonText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
   },
+
   secondaryButton: {
-    minHeight: 49,
+    minHeight: 51,
+    flexDirection: "row",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#DCE7EB",
-    borderRadius: 14,
+    borderColor: "#DCE9E4",
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
+    gap: 9,
   },
+
+  actionIconSecondary: {
+    color: "#0D9488",
+    fontSize: 20,
+  },
+
   secondaryButtonText: {
     color: "#287A72",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
   },
+
   pressed: {
     opacity: 0.75,
   },
+
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 17,
   },
+
+  sectionEyebrow: {
+    color: "#0D9488",
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1.7,
+    marginBottom: 5,
+  },
+
   sectionTitle: {
-    color: "#172B4D",
-    fontSize: 21,
-    fontWeight: "800",
+    color: "#173B36",
+    fontSize: 23,
+    fontWeight: "900",
+    letterSpacing: -0.5,
   },
+
   sectionSubtitle: {
-    color: "#8996A8",
+    color: "#899A96",
     fontSize: 12,
-    marginTop: 4,
+    marginTop: 5,
   },
-  separator: {
-    height: 13,
-  },
-  emptyContainer: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    paddingHorizontal: 24,
-    paddingVertical: 35,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#EDF1F5",
-  },
-  emptyIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
-    backgroundColor: "#E2F4F1",
+
+  countBadge: {
+    width: 39,
+    height: 39,
+    borderRadius: 14,
+    backgroundColor: "#DDF2ED",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 15,
   },
+
+  countBadgeText: {
+    color: "#0D9488",
+    fontSize: 14,
+    fontWeight: "900",
+  },
+
+  separator: {
+    height: 16,
+  },
+
+  emptyContainer: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 21,
+    paddingHorizontal: 24,
+    paddingVertical: 36,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E8EFED",
+  },
+
+  emptyIcon: {
+    width: 65,
+    height: 65,
+    borderRadius: 21,
+    backgroundColor: "#DDF2ED",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+
   emptyIconText: {
     color: "#0D9488",
     fontSize: 35,
   },
+
   emptyTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: "#172B4D",
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#173B36",
     textAlign: "center",
   },
+
   emptyText: {
-    color: "#8996A8",
+    color: "#899A96",
     fontSize: 13,
-    lineHeight: 20,
+    lineHeight: 21,
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 9,
     maxWidth: 280,
   },
+
   emptyButton: {
     backgroundColor: "#0D9488",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: 12,
-    marginTop: 20,
+    paddingHorizontal: 21,
+    paddingVertical: 15,
+    borderRadius: 13,
+    marginTop: 21,
   },
 
   errorBanner: {
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 12,
-  backgroundColor: "#FEF2F2",
-  borderWidth: 1,
-  borderColor: "#FECACA",
-  borderRadius: 14,
-  padding: 14,
-  marginBottom: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    borderRadius: 15,
+    padding: 14,
+    marginBottom: 18,
   },
-  
+
   errorMessageContainer: {
     flex: 1,
   },
+
   errorTitle: {
     color: "#991B1B",
     fontSize: 13,
     fontWeight: "800",
     marginBottom: 3,
   },
+
   errorText: {
     color: "#B91C1C",
     fontSize: 12,
     lineHeight: 18,
   },
+
   retryButton: {
     paddingHorizontal: 14,
     paddingVertical: 9,
@@ -504,6 +667,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FCA5A5",
   },
+
   retryButtonText: {
     color: "#B91C1C",
     fontSize: 12,

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   View,
@@ -51,18 +52,25 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerLabel}>ACCOUNT</Text>
+          <Text style={styles.eyebrow}>YOUR PERSONAL SPACE</Text>
           <Text style={styles.title}>Your Profile</Text>
           <Text style={styles.subtitle}>
-            Manage your account and preferences.
+            Your account, your places, your memories.
           </Text>
         </View>
 
+        {/* Profile Card */}
         <View style={styles.profileCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+          <View style={styles.avatarOuter}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initial}</Text>
+            </View>
           </View>
 
           <Text style={styles.userName}>
@@ -74,64 +82,125 @@ export default function ProfileScreen() {
           </Text>
 
           <View style={styles.accountBadge}>
+            <View style={styles.statusDot} />
             <Text style={styles.accountBadgeText}>
               PlaceSaver Member
             </Text>
           </View>
+
+          <View style={styles.profileDivider} />
+
+          <Text style={styles.profileMessage}>
+            Every place you save becomes a memory worth keeping.
+          </Text>
         </View>
 
+        {/* Account Information */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account Information</Text>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionEyebrow}>PERSONAL DETAILS</Text>
+              <Text style={styles.sectionTitle}>
+                Account Information
+              </Text>
+            </View>
+
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>♙</Text>
+            </View>
+          </View>
 
           <View style={styles.infoCard}>
             <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>FULL NAME</Text>
-              <Text style={styles.infoValue}>
-                {user?.name || "Not available"}
-              </Text>
+              <View style={styles.infoIcon}>
+                <Text style={styles.infoIconText}>♙</Text>
+              </View>
+
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>FULL NAME</Text>
+                <Text style={styles.infoValue}>
+                  {user?.name || "Not available"}
+                </Text>
+              </View>
             </View>
 
             <View style={styles.divider} />
 
             <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>EMAIL ADDRESS</Text>
-              <Text style={styles.infoValue}>
-                {user?.email || "Not available"}
-              </Text>
+              <View style={styles.infoIcon}>
+                <Text style={styles.infoIconText}>✉</Text>
+              </View>
+
+              <View style={styles.infoContent}>
+                <Text style={styles.infoLabel}>EMAIL ADDRESS</Text>
+                <Text style={styles.infoValue}>
+                  {user?.email || "Not available"}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
 
+        {/* About PlaceSaver */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About PlaceSaver</Text>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionEyebrow}>GET TO KNOW US</Text>
+              <Text style={styles.sectionTitle}>About PlaceSaver</Text>
+            </View>
 
-          <View style={styles.infoCard}>
-            <Text style={styles.aboutTitle}>Your places, all in one place.</Text>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>✦</Text>
+            </View>
+          </View>
+
+          <View style={styles.aboutCard}>
+            <View style={styles.aboutAccent} />
+
+            <Text style={styles.aboutTitle}>
+              Your places, all in one place.
+            </Text>
+
             <Text style={styles.aboutText}>
               PlaceSaver helps you save, organize, and manage your favorite
               destinations so you can easily find the places that matter to you.
             </Text>
-            <Text style={styles.versionText}>PlaceSaver Mobile App</Text>
+
+            <View style={styles.aboutFooter}>
+              <View style={styles.aboutLogo}>
+                <Text style={styles.aboutLogoText}>P</Text>
+              </View>
+
+              <View>
+                <Text style={styles.versionName}>PlaceSaver</Text>
+                <Text style={styles.versionText}>
+                  Mobile Application
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.logoutButton,
-            pressed && styles.pressed,
-            isLoggingOut && styles.disabledButton,
-          ]}
-          onPress={handleLogout}
-          disabled={isLoggingOut}
-        >
-          <Text style={styles.logoutIcon}>↪</Text>
-          <Text style={styles.logoutText}>
-            {isLoggingOut ? "Logging out..." : "Log Out"}
-          </Text>
-        </Pressable>
+        {/* Logout */}
+        <View style={styles.logoutSection}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && styles.pressed,
+              isLoggingOut && styles.disabledButton,
+            ]}
+            onPress={handleLogout}
+            disabled={isLoggingOut}
+          >
+            <Text style={styles.logoutIcon}>↪</Text>
+            <Text style={styles.logoutText}>
+              {isLoggingOut ? "Logging out..." : "Log Out"}
+            </Text>
+          </Pressable>
+        </View>
 
         <Text style={styles.footer}>
-          Thank you for using PlaceSaver.
+          Made for the places worth remembering.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -141,149 +210,261 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F7F9FC",
+    backgroundColor: "#F5F8F7",
   },
   container: {
-    padding: 20,
-    paddingBottom: 35,
+    padding: 22,
+    paddingBottom: 40,
   },
   header: {
-    marginBottom: 22,
+    marginBottom: 24,
   },
-  headerLabel: {
-    color: "#0D9488",
+  eyebrow: {
     fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1.5,
-    marginBottom: 8,
+    fontWeight: "900",
+    letterSpacing: 2.2,
+    color: "#0D9488",
+    marginBottom: 11,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#172B4D",
+    fontSize: 31,
+    fontWeight: "900",
+    color: "#153D35",
+    marginBottom: 8,
   },
   subtitle: {
-    color: "#718096",
     fontSize: 14,
-    marginTop: 6,
+    lineHeight: 21,
+    color: "#82918C",
   },
   profileCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#E9EFF3",
+    backgroundColor: "#DDF2EC",
+    borderRadius: 25,
     alignItems: "center",
     padding: 25,
   },
-  avatar: {
-    width: 82,
-    height: 82,
-    borderRadius: 28,
-    backgroundColor: "#DDF3EF",
-    alignItems: "center",
-    justifyContent: "center",
+  avatarOuter: {
+    padding: 6,
+    borderRadius: 35,
+    backgroundColor: "#C5E9DF",
     marginBottom: 14,
   },
+  avatar: {
+    width: 84,
+    height: 84,
+    borderRadius: 29,
+    backgroundColor: "#0D9488",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   avatarText: {
-    fontSize: 34,
-    fontWeight: "800",
-    color: "#0D9488",
+    fontSize: 36,
+    fontWeight: "900",
+    color: "#FFFFFF",
   },
   userName: {
-    fontSize: 21,
-    fontWeight: "800",
-    color: "#172B4D",
+    fontSize: 22,
+    fontWeight: "900",
+    color: "#153D35",
+    textAlign: "center",
   },
   userEmail: {
     fontSize: 13,
-    color: "#718096",
-    marginTop: 5,
+    color: "#66877E",
+    marginTop: 6,
+    textAlign: "center",
   },
   accountBadge: {
-    backgroundColor: "#E2F4F1",
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    backgroundColor: "#C8EADF",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 20,
-    marginTop: 13,
+    marginTop: 15,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: "#0D9488",
+    marginRight: 7,
   },
   accountBadgeText: {
-    color: "#0D9488",
+    color: "#28796D",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
+  },
+  profileDivider: {
+    width: "100%",
+    height: 1,
+    backgroundColor: "#C5E5DB",
+    marginVertical: 20,
+  },
+  profileMessage: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: "#64877E",
+    textAlign: "center",
   },
   section: {
-    marginTop: 25,
+    marginTop: 30,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  sectionEyebrow: {
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.8,
+    color: "#0D9488",
+    marginBottom: 6,
   },
   sectionTitle: {
-    color: "#172B4D",
-    fontSize: 17,
-    fontWeight: "800",
-    marginBottom: 12,
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#153D35",
+  },
+  sectionIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 15,
+    backgroundColor: "#DDF2EC",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sectionIconText: {
+    fontSize: 22,
+    color: "#0D9488",
   },
   infoCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 17,
+    borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#E9EFF3",
+    borderColor: "#E3ECE8",
   },
   infoItem: {
-    paddingVertical: 7,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  infoIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "#E5F4EF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 13,
+  },
+  infoIconText: {
+    fontSize: 19,
+    color: "#0D9488",
+  },
+  infoContent: {
+    flex: 1,
   },
   infoLabel: {
     fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1,
-    color: "#94A3B8",
-    marginBottom: 7,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+    color: "#94A69F",
+    marginBottom: 6,
   },
   infoValue: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#334155",
+    fontWeight: "700",
+    color: "#24483F",
   },
   divider: {
     height: 1,
-    backgroundColor: "#EDF1F5",
+    backgroundColor: "#EDF2EF",
     marginVertical: 10,
   },
+  aboutCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "#E3ECE8",
+    overflow: "hidden",
+  },
+  aboutAccent: {
+    width: 42,
+    height: 4,
+    borderRadius: 5,
+    backgroundColor: "#0D9488",
+    marginBottom: 16,
+  },
   aboutTitle: {
-    color: "#172B4D",
-    fontSize: 15,
-    fontWeight: "800",
-    marginBottom: 8,
+    color: "#153D35",
+    fontSize: 17,
+    fontWeight: "900",
+    marginBottom: 9,
   },
   aboutText: {
-    color: "#718096",
+    color: "#82918C",
     fontSize: 13,
     lineHeight: 21,
   },
+  aboutFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 20,
+    paddingTop: 17,
+    borderTopWidth: 1,
+    borderTopColor: "#EDF2EF",
+  },
+  aboutLogo: {
+    width: 39,
+    height: 39,
+    borderRadius: 13,
+    backgroundColor: "#0D9488",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 11,
+  },
+  aboutLogoText: {
+    fontSize: 20,
+    fontWeight: "900",
+    color: "#FFFFFF",
+  },
+  versionName: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: "#28796D",
+  },
   versionText: {
-    color: "#0D9488",
-    fontSize: 12,
-    fontWeight: "700",
-    marginTop: 15,
+    fontSize: 11,
+    color: "#94A69F",
+    marginTop: 3,
+  },
+  logoutSection: {
+    marginTop: 30,
   },
   logoutButton: {
     backgroundColor: "#FFF1F0",
     borderWidth: 1,
     borderColor: "#FECACA",
-    borderRadius: 14,
-    minHeight: 53,
+    borderRadius: 17,
+    minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 28,
   },
   logoutIcon: {
     color: "#DC2626",
     fontSize: 21,
-    marginRight: 9,
+    marginRight: 10,
   },
   logoutText: {
     color: "#DC2626",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "900",
   },
   pressed: {
     opacity: 0.75,
@@ -293,8 +474,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     textAlign: "center",
-    color: "#94A3B8",
-    fontSize: 12,
-    marginTop: 20,
+    color: "#94A69F",
+    fontSize: 11,
+    marginTop: 22,
   },
 });

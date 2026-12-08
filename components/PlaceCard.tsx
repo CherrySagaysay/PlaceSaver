@@ -37,10 +37,12 @@ export default function PlaceCard({
           <View style={styles.imagePlaceholder}>
             <Text style={styles.placeholderIcon}>⌖</Text>
             <Text style={styles.placeholderText}>
-              No image available
+              Your next favorite place
             </Text>
           </View>
         )}
+
+        <View style={styles.imageOverlay} />
 
         <View style={styles.categoryBadge}>
           <Text style={styles.categoryText}>
@@ -75,27 +77,38 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#E9EFF3",
+    borderRadius: 22,
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E8EFED",
     marginTop: 2,
+    shadowColor: "#183B36",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    elevation: 3,
   },
 
   pressed: {
-    opacity: 0.85,
+    opacity: 0.92,
+    transform: [{ scale: 0.99 }],
   },
 
   imageContainer: {
     width: "100%",
-    height: 185,
-    backgroundColor: "#E2F4F1",
+    height: 205,
+    backgroundColor: "#DDF3EE",
     position: "relative",
   },
 
   placeImage: {
     width: "100%",
     height: "100%",
+  },
+
+  imageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.04)",
   },
 
   imagePlaceholder: {
@@ -106,25 +119,30 @@ const styles = StyleSheet.create({
   },
 
   placeholderIcon: {
-    fontSize: 42,
+    fontSize: 43,
     color: "#0D9488",
-    marginBottom: 5,
+    marginBottom: 7,
   },
 
   placeholderText: {
     color: "#56817B",
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
   },
 
   categoryBadge: {
     position: "absolute",
-    top: 12,
-    left: 12,
+    top: 14,
+    left: 14,
     backgroundColor: "#FFFFFF",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
     borderRadius: 20,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    elevation: 2,
   },
 
   categoryText: {
@@ -137,19 +155,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 16,
+    paddingHorizontal: 19,
+    paddingVertical: 19,
   },
 
   details: {
     flex: 1,
-    paddingRight: 10,
+    paddingRight: 12,
   },
 
   placeName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: "800",
     color: "#172B4D",
-    marginBottom: 7,
+    letterSpacing: -0.3,
+    marginBottom: 9,
   },
 
   addressRow: {
@@ -160,28 +180,28 @@ const styles = StyleSheet.create({
   locationIcon: {
     color: "#0D9488",
     fontSize: 17,
-    marginRight: 6,
+    marginRight: 7,
   },
 
   addressText: {
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: "#718096",
+    color: "#788797",
   },
 
   arrowContainer: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 15,
     backgroundColor: "#E2F4F1",
     alignItems: "center",
     justifyContent: "center",
   },
 
   arrow: {
-    fontSize: 25,
-    lineHeight: 29,
+    fontSize: 28,
+    lineHeight: 31,
     color: "#0D9488",
   },
 });

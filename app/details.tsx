@@ -7,305 +7,295 @@ import {
   Image,
   Modal,
   ScrollView,
-  useWindowDimensions,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {
-  MapPin,
-  Tag,
-  FileText,
-  Pencil,
-  Trash2,
-  ArrowLeft,
-  X,
-  Image as ImageIcon,
-  CheckCircle2,
-  AlertTriangle,
-  ChevronRight,
-} from "lucide-react-native";
 import { usePlaces } from "../context/PlaceContext";
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { places, deletePlace } = usePlaces();
-  const { width } = useWindowDimensions();
 
   const [showImage, setShowImage] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const placeId = Array.isArray(id) ? id[0] : id;
-  const place = places.find((item) => item.id === placeId);
-
-  const compact = width < 380;
+  const place = places.find((item) => String(item.id) === String(id));
 
   const confirmDelete = async () => {
-    if (!place) return;
+    if (!place || isDeleting) return;
 
     try {
+      setIsDeleting(true);
       await deletePlace(place.id);
       setShowDeleteModal(false);
       setShowDeleteSuccess(true);
     } catch (error) {
       console.error("Failed to delete place:", error);
       setShowDeleteModal(false);
-
       alert(
         error instanceof Error
           ? error.message
           : "Failed to delete place. Please try again."
       );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
-        contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
       >
-        <Pressable
-          style={styles.backLink}
-          onPress={() => router.replace("/")}
-        >
-          <ArrowLeft size={21} color="#0D9488" strokeWidth={2.5} />
-          <Text style={styles.backLinkText}>Back to Home</Text>
-        </Pressable>
+        <View style={styles.header}>
+          <Text style={styles.eyebrow}>YOUR COLLECTION</Text>
+          <Text style={styles.title}>Place Details</Text>
+          <Text style={styles.subtitle}>
+            Everything about this saved place in one view.
+          </Text>
+        </View>
 
-        <Text style={styles.eyebrow}>YOUR COLLECTION</Text>
-        <Text style={styles.title}>Place Details</Text>
-        <Text style={styles.subtitle}>
-          View the information about your saved destination.
-        </Text>
-
-        {place ? (
+        {place && !showDeleteSuccess ? (
           <>
             <View style={styles.card}>
               {place.image ? (
                 <Pressable
                   onPress={() => setShowImage(true)}
-                  accessibilityLabel="View place photo"
+                  style={styles.imageContainer}
                 >
                   <Image
                     source={{ uri: place.image }}
                     style={styles.placeImage}
-                    resizeMode="cover"
                   />
-                  <View style={styles.imageHint}>
-                    <ImageIcon size={15} color="#FFFFFF" />
-                    <Text style={styles.imageHintText}>
-                      Tap photo to view
+                  <View style={styles.imageOverlay}>
+                    <Text style={styles.imageOverlayText}>
+                      View full photo
                     </Text>
                   </View>
                 </Pressable>
               ) : (
                 <View style={styles.imagePlaceholder}>
-                  <ImageIcon size={38} color="#0D9488" strokeWidth={1.8} />
+                  <Text style={styles.placeholderIcon}>📍</Text>
                   <Text style={styles.placeholderText}>
-                    No image available
+                    No photo available
                   </Text>
                 </View>
               )}
 
               <View style={styles.placeContent}>
-                <Text style={styles.placeName}>{place.name}</Text>
-
-                <View style={styles.categoryBadge}>
-                  <Tag size={15} color="#0D9488" />
-                  <Text style={styles.categoryText}>
-                    {place.category}
-                  </Text>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.infoSection}>
-                  <View style={styles.infoHeading}>
-                    <View style={styles.iconBox}>
-                      <MapPin size={19} color="#0D9488" />
-                    </View>
-                    <Text style={styles.infoLabel}>Address</Text>
-                  </View>
-                  <Text style={styles.infoText}>{place.address}</Text>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.infoSection}>
-                  <View style={styles.infoHeading}>
-                    <View style={styles.iconBox}>
-                      <FileText size={19} color="#0D9488" />
-                    </View>
-                    <Text style={styles.infoLabel}>
-                      Additional Notes
+                <View style={styles.nameRow}>
+                  <View style={styles.nameContainer}>
+                    <Text style={styles.name}>{place.name}</Text>
+                    <Text style={styles.locationLabel}>
+                      SAVED PLACE
                     </Text>
                   </View>
-                  <Text style={styles.infoText}>
-                    {place.notes?.trim() || "No notes added."}
-                  </Text>
+
+                  <View style={styles.categoryBadge}>
+                    <Text style={styles.categoryText}>
+                      {place.category}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.divider} />
+
+                <View style={styles.infoSection}>
+                  <View style={styles.infoIcon}>
+                    <Text>📍</Text>
+                  </View>
+                  <View style={styles.infoContent}>
+                    <Text style={styles.infoLabel}>ADDRESS</Text>
+                    <Text style={styles.infoText}>
+                      {place.address || "No address provided."}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.infoSection}>
+                  <View style={styles.infoIcon}>
+                    <Text>🏷️</Text>
+                  </View>
+                  <View style={styles.infoContent}>
+                    <Text style={styles.infoLabel}>CATEGORY</Text>
+                    <Text style={styles.infoText}>
+                      {place.category}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.infoSection}>
+                  <View style={styles.infoIcon}>
+                    <Text>📝</Text>
+                  </View>
+                  <View style={styles.infoContent}>
+                    <Text style={styles.infoLabel}>PERSONAL NOTES</Text>
+                    <Text style={styles.infoText}>
+                      {place.notes || "No notes added for this place."}
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
 
-            <View style={styles.actions}>
-              <Text style={styles.actionHeading}>Manage Place</Text>
+            <View style={styles.actionsSection}>
+              <Text style={styles.actionsTitle}>Manage Place</Text>
+              <Text style={styles.actionsSubtitle}>
+                Update your saved information or remove this place.
+              </Text>
 
               <Pressable
-                style={({ pressed }) => [
-                  styles.editButton,
-                  pressed && styles.pressed,
-                ]}
+                style={styles.editButton}
                 onPress={() =>
                   router.push({
                     pathname: "/edit",
-                    params: { id: String(place.id) },
+                    params: { id: String(id) },
                   })
                 }
               >
-                <Pencil size={19} color="#FFFFFF" />
                 <Text style={styles.editButtonText}>Edit Place</Text>
-                <ChevronRight
-                  size={20}
-                  color="#FFFFFF"
-                  style={styles.actionArrow}
-                />
               </Pressable>
 
               <Pressable
-                style={({ pressed }) => [
-                  styles.deleteButton,
-                  pressed && styles.pressed,
-                ]}
+                style={styles.deleteButton}
                 onPress={() => setShowDeleteModal(true)}
               >
-                <Trash2 size={19} color="#DC4C4C" />
                 <Text style={styles.deleteButtonText}>Delete Place</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.backButton}
+                onPress={() => router.replace("/")}
+              >
+                <Text style={styles.backButtonText}>Back to Home</Text>
               </Pressable>
             </View>
           </>
-        ) : (
+        ) : !showDeleteSuccess ? (
           <View style={styles.notFoundCard}>
-            <View style={styles.notFoundIcon}>
-              <AlertTriangle size={30} color="#D97706" />
-            </View>
+            <Text style={styles.notFoundIcon}>📍</Text>
             <Text style={styles.notFoundTitle}>Place not found</Text>
             <Text style={styles.notFoundText}>
               This place may have been deleted or is no longer available.
             </Text>
             <Pressable
-              style={styles.returnButton}
+              style={styles.editButton}
               onPress={() => router.replace("/")}
             >
-              <Text style={styles.returnButtonText}>Return to Home</Text>
+              <Text style={styles.editButtonText}>Back to Home</Text>
             </Pressable>
           </View>
-        )}
+        ) : null}
 
-        <Text style={styles.footer}>
-          Your saved places, all in one place.
-        </Text>
-      </ScrollView>
+        {/* Delete Confirmation Modal */}
+        <Modal
+          visible={showDeleteModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowDeleteModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalIconContainer}>
+                <Text style={styles.modalIcon}>!</Text>
+              </View>
 
-      {/* Delete Confirmation */}
-      <Modal
-        visible={showDeleteModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowDeleteModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.deleteIconBox}>
-              <Trash2 size={27} color="#DC4C4C" />
+              <Text style={styles.modalTitle}>Delete Place?</Text>
+              <Text style={styles.modalText}>
+                Are you sure you want to delete "{place?.name}"? This action
+                cannot be undone.
+              </Text>
+
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={styles.cancelButton}
+                  onPress={() => setShowDeleteModal(false)}
+                  disabled={isDeleting}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </Pressable>
+
+                <Pressable
+                  style={styles.confirmDeleteButton}
+                  onPress={confirmDelete}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.confirmDeleteText}>Delete</Text>
+                  )}
+                </Pressable>
+              </View>
             </View>
+          </View>
+        </Modal>
 
-            <Text style={styles.modalTitle}>Delete Place?</Text>
-            <Text style={styles.modalText}>
-              Are you sure you want to delete "{place?.name}"?
-              This action cannot be undone.
-            </Text>
+        {/* Delete Success Modal */}
+        <Modal
+          visible={showDeleteSuccess}
+          transparent
+          animationType="fade"
+          onRequestClose={() => {
+            setShowDeleteSuccess(false);
+            router.replace("/");
+          }}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <View style={styles.successIconContainer}>
+                <Text style={styles.successIcon}>✓</Text>
+              </View>
 
-            <View style={styles.modalActions}>
+              <Text style={styles.modalTitle}>Place Deleted</Text>
+              <Text style={styles.modalText}>
+                The place was successfully removed from your collection.
+              </Text>
+
               <Pressable
-                style={styles.cancelButton}
-                onPress={() => setShowDeleteModal(false)}
+                style={styles.successButton}
+                onPress={() => {
+                  setShowDeleteSuccess(false);
+                  router.replace("/");
+                }}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.confirmButton}
-                onPress={confirmDelete}
-              >
-                <Trash2 size={16} color="#FFFFFF" />
-                <Text style={styles.confirmButtonText}>Delete</Text>
+                <Text style={styles.successButtonText}>Back to Home</Text>
               </Pressable>
             </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
 
-      {/* Delete Success */}
-      <Modal
-        visible={showDeleteSuccess}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setShowDeleteSuccess(false);
-          router.replace("/");
-        }}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.successIconBox}>
-              <CheckCircle2 size={42} color="#0D9488" />
-            </View>
-
-            <Text style={styles.modalTitle}>Place Deleted</Text>
-            <Text style={styles.modalText}>
-              The place was successfully deleted from your collection.
-            </Text>
-
+        {/* Full Image Modal */}
+        <Modal
+          visible={showImage}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowImage(false)}
+        >
+          <View style={styles.imageModal}>
             <Pressable
-              style={styles.successButton}
-              onPress={() => {
-                setShowDeleteSuccess(false);
-                router.replace("/");
-              }}
+              style={styles.closeButton}
+              onPress={() => setShowImage(false)}
             >
-              <Text style={styles.successButtonText}>Done</Text>
+              <Text style={styles.closeButtonText}>×</Text>
             </Pressable>
+
+            {place?.image && (
+              <Image
+                source={{ uri: place.image }}
+                style={styles.fullImage}
+                resizeMode="contain"
+              />
+            )}
           </View>
-        </View>
-      </Modal>
-
-      {/* Full-Screen Image */}
-      <Modal
-        visible={showImage}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowImage(false)}
-      >
-        <View style={styles.imageModal}>
-          <Pressable
-            style={styles.closeButton}
-            onPress={() => setShowImage(false)}
-          >
-            <X size={25} color="#FFFFFF" />
-          </Pressable>
-
-          {place?.image && (
-            <Image
-              source={{ uri: place.image }}
-              style={styles.fullImage}
-              resizeMode="contain"
-            />
-          )}
-        </View>
-      </Modal>
+        </Modal>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -313,323 +303,326 @@ export default function DetailsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F4F7FC",
+    backgroundColor: "#F5F8F7",
   },
   container: {
     padding: 20,
     paddingBottom: 35,
   },
-  backLink: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 8,
-    marginBottom: 27,
-  },
-  backLinkText: {
-    color: "#0D9488",
-    fontSize: 16,
-    fontWeight: "700",
+  header: {
+    marginBottom: 22,
   },
   eyebrow: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.5,
     color: "#0D9488",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
-    marginBottom: 9,
-  },
-  title: {
-    color: "#1E2F4D",
-    fontSize: 30,
-    fontWeight: "800",
     marginBottom: 7,
   },
+  title: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#1E293B",
+    marginBottom: 6,
+  },
   subtitle: {
-    color: "#7A8798",
-    fontSize: 15,
-    lineHeight: 23,
-    marginBottom: 23,
+    fontSize: 14,
+    color: "#64748B",
+    lineHeight: 21,
   },
   card: {
-    width: "100%",
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7EDF0",
+    borderColor: "#E5EEEB",
     overflow: "hidden",
+  },
+  imageContainer: {
+    position: "relative",
   },
   placeImage: {
     width: "100%",
-    height: 235,
-    backgroundColor: "#E2F5F1",
+    height: 230,
+    backgroundColor: "#E2E8F0",
   },
-  imageHint: {
+  imageOverlay: {
     position: "absolute",
-    right: 13,
-    bottom: 13,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "rgba(20, 35, 48, 0.65)",
-    paddingHorizontal: 11,
+    bottom: 12,
+    right: 12,
+    backgroundColor: "rgba(15, 23, 42, 0.7)",
+    paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
   },
-  imageHintText: {
+  imageOverlayText: {
     color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "600",
   },
   imagePlaceholder: {
-    width: "100%",
-    height: 205,
-    backgroundColor: "#E2F5F1",
-    justifyContent: "center",
+    height: 190,
+    backgroundColor: "#E8F4F1",
     alignItems: "center",
-    gap: 12,
+    justifyContent: "center",
+  },
+  placeholderIcon: {
+    fontSize: 38,
+    marginBottom: 8,
   },
   placeholderText: {
-    color: "#648A85",
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    color: "#64748B",
   },
   placeContent: {
-    padding: 21,
+    padding: 18,
   },
-  placeName: {
-    color: "#1E2F4D",
-    fontSize: 25,
+  nameRow: {
+    gap: 12,
+  },
+  nameContainer: {
+    flex: 1,
+  },
+  name: {
+    fontSize: 23,
     fontWeight: "800",
-    marginBottom: 13,
+    color: "#1E293B",
+    marginBottom: 5,
+  },
+  locationLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    color: "#94A3B8",
   },
   categoryBadge: {
     alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    backgroundColor: "#E3F5F1",
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 22,
+    backgroundColor: "#E0F2EF",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginTop: 12,
   },
   categoryText: {
-    color: "#0D9488",
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
+    color: "#0D9488",
   },
   divider: {
     height: 1,
-    backgroundColor: "#EDF1F3",
-    marginVertical: 19,
+    backgroundColor: "#E9EFED",
+    marginVertical: 20,
   },
   infoSection: {
-    gap: 11,
-  },
-  infoHeading: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+    alignItems: "flex-start",
+    marginBottom: 20,
+    gap: 12,
   },
-  iconBox: {
+  infoIcon: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: "#E3F5F1",
-    justifyContent: "center",
+    backgroundColor: "#E8F4F1",
     alignItems: "center",
+    justifyContent: "center",
+  },
+  infoContent: {
+    flex: 1,
+    paddingTop: 2,
   },
   infoLabel: {
-    color: "#1E2F4D",
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: "#94A3B8",
+    marginBottom: 5,
   },
   infoText: {
-    color: "#687789",
     fontSize: 15,
-    lineHeight: 24,
-    paddingLeft: 48,
+    lineHeight: 22,
+    color: "#334155",
   },
-  actions: {
-    marginTop: 25,
-    gap: 12,
+  actionsSection: {
+    marginTop: 24,
   },
-  actionHeading: {
-    color: "#1E2F4D",
-    fontSize: 19,
+  actionsTitle: {
+    fontSize: 18,
     fontWeight: "800",
-    marginBottom: 3,
+    color: "#1E293B",
+    marginBottom: 5,
+  },
+  actionsSubtitle: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: "#64748B",
+    marginBottom: 16,
   },
   editButton: {
-    minHeight: 58,
+    width: "100%",
+    paddingVertical: 15,
+    borderRadius: 13,
     backgroundColor: "#0D9488",
-    borderRadius: 16,
-    flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 18,
+    marginBottom: 10,
   },
   editButtonText: {
     color: "#FFFFFF",
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "700",
-  },
-  actionArrow: {
-    position: "absolute",
-    right: 17,
   },
   deleteButton: {
-    minHeight: 56,
-    backgroundColor: "#FFF3F2",
+    width: "100%",
+    paddingVertical: 15,
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: "#F5D5D2",
-    borderRadius: 16,
-    flexDirection: "row",
-    justifyContent: "center",
+    borderColor: "#FECACA",
+    backgroundColor: "#FFF7F7",
     alignItems: "center",
-    gap: 10,
+    marginBottom: 10,
   },
   deleteButtonText: {
-    color: "#DC4C4C",
-    fontSize: 16,
+    color: "#DC2626",
+    fontSize: 15,
     fontWeight: "700",
   },
-  pressed: {
-    opacity: 0.75,
+  backButton: {
+    width: "100%",
+    paddingVertical: 15,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#D5E3DF",
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+  },
+  backButtonText: {
+    color: "#475569",
+    fontSize: 15,
+    fontWeight: "700",
   },
   notFoundCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
     padding: 25,
-    alignItems: "center",
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E7EDF0",
+    borderColor: "#E5EEEB",
+    alignItems: "center",
   },
   notFoundIcon: {
-    width: 65,
-    height: 65,
-    borderRadius: 22,
-    backgroundColor: "#FFF5E5",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 15,
+    fontSize: 38,
+    marginBottom: 12,
   },
   notFoundTitle: {
-    color: "#1E2F4D",
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "800",
-    marginBottom: 8,
+    color: "#1E293B",
+    marginBottom: 7,
   },
   notFoundText: {
-    color: "#7A8798",
     fontSize: 14,
-    lineHeight: 22,
+    color: "#64748B",
     textAlign: "center",
-  },
-  returnButton: {
-    marginTop: 20,
-    backgroundColor: "#0D9488",
-    paddingHorizontal: 23,
-    paddingVertical: 13,
-    borderRadius: 13,
-  },
-  returnButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  footer: {
-    color: "#9AA5B2",
-    fontSize: 13,
-    textAlign: "center",
-    marginTop: 27,
+    lineHeight: 21,
+    marginBottom: 20,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(20, 35, 48, 0.48)",
+    backgroundColor: "rgba(15, 23, 42, 0.5)",
     justifyContent: "center",
     alignItems: "center",
-    padding: 22,
+    padding: 20,
   },
   modalCard: {
     width: "100%",
     maxWidth: 400,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 23,
-    padding: 25,
-    alignItems: "center",
-  },
-  deleteIconBox: {
-    width: 62,
-    height: 62,
+    padding: 24,
     borderRadius: 20,
-    backgroundColor: "#FFF0EF",
-    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
-    marginBottom: 16,
   },
-  successIconBox: {
-    marginBottom: 15,
+  modalIconContainer: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#FEF2F2",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  modalIcon: {
+    fontSize: 27,
+    fontWeight: "800",
+    color: "#DC2626",
   },
   modalTitle: {
-    color: "#1E2F4D",
     fontSize: 21,
     fontWeight: "800",
-    marginBottom: 9,
+    color: "#1E293B",
+    marginBottom: 8,
+    textAlign: "center",
   },
   modalText: {
-    color: "#788596",
     fontSize: 14,
-    lineHeight: 22,
+    color: "#64748B",
+    lineHeight: 21,
     textAlign: "center",
-    marginBottom: 23,
+    marginBottom: 22,
   },
   modalActions: {
-    width: "100%",
     flexDirection: "row",
-    gap: 11,
+    width: "100%",
+    gap: 10,
   },
   cancelButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 13,
+    paddingVertical: 13,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DCE4E8",
-    justifyContent: "center",
+    borderColor: "#D5E3DF",
     alignItems: "center",
   },
   cancelButtonText: {
-    color: "#64748B",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "700",
+    color: "#475569",
   },
-  confirmButton: {
+  confirmDeleteButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 13,
-    backgroundColor: "#DC4C4C",
-    flexDirection: "row",
-    justifyContent: "center",
+    paddingVertical: 13,
+    borderRadius: 12,
+    backgroundColor: "#DC2626",
     alignItems: "center",
-    gap: 7,
+    justifyContent: "center",
   },
-  confirmButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
+  confirmDeleteText: {
+    fontSize: 14,
     fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  successIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#E0F2EF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  successIcon: {
+    fontSize: 30,
+    fontWeight: "800",
+    color: "#0D9488",
   },
   successButton: {
     width: "100%",
-    minHeight: 49,
-    borderRadius: 14,
+    paddingVertical: 14,
+    borderRadius: 12,
     backgroundColor: "#0D9488",
-    justifyContent: "center",
     alignItems: "center",
   },
   successButtonText: {
-    color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
+    color: "#FFFFFF",
   },
   imageModal: {
     flex: 1,
@@ -643,14 +636,19 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     position: "absolute",
-    top: 55,
-    right: 22,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#334155",
+    top: 50,
+    right: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 10,
+  },
+  closeButtonText: {
+    fontSize: 27,
+    color: "#1E293B",
+    lineHeight: 30,
   },
 });
