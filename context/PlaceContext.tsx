@@ -56,27 +56,28 @@ const [error, setError] = useState<string | null>(null);
 
   const synchronizeAndRefresh = async () => {
     if (!userId || syncLock.current) return;
-
+  
     syncLock.current = true;
-
+  
     try {
       await syncPendingOperations(userId);
-
+  
       // Reload local data after sync, including permanent Laravel IDs.
       const latestLocalPlaces = await getLocalPlaces(userId);
       setPlaces(latestLocalPlaces);
-
+  
       const pending = await getPendingOperations(userId);
-
+  
       // Refresh from Laravel only when all pending operations are complete.
       if (pending.length === 0) {
         const fetchedPlaces = await PlaceService.getPlaces();
-
+  
         await saveLocalPlaces(userId, fetchedPlaces);
         setPlaces(fetchedPlaces);
       }
     } catch (error) {
       console.error("Failed to synchronize and refresh places:", error);
+      throw error;
     } finally {
       syncLock.current = false;
     }
