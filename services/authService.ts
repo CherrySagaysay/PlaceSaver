@@ -1,6 +1,5 @@
-
 import { apiRequest } from "./api";
-import * as SecureStore from "expo-secure-store";
+import { saveToken, removeToken } from "./tokenStorage";
 
 type AuthResponse = {
     message: string;
@@ -28,7 +27,7 @@ export async function register(
         }),
     });
 
-    await SecureStore.setItemAsync("auth_token", data.token);
+    await saveToken(data.token);
 
     return data;
 }
@@ -42,7 +41,7 @@ export async function login(email: string, password: string) {
         }),
     });
 
-    await SecureStore.setItemAsync("auth_token", data.token);
+    await saveToken(data.token);
 
     return data;
 }
@@ -53,6 +52,6 @@ export async function logout() {
             method: "POST",
         });
     } finally {
-        await SecureStore.deleteItemAsync("auth_token");
+        await removeToken();
     }
 }

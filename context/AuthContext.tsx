@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useContext,
@@ -7,7 +6,7 @@ import {
     ReactNode,
 } from "react";
 
-import * as SecureStore from "expo-secure-store";
+import { getToken, removeToken } from "../services/tokenStorage";
 import { apiRequest } from "../services/api";
 import * as AuthService from "../services/authService";
 
@@ -40,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const checkAuth = async () => {
             try {
-                const token = await SecureStore.getItemAsync("auth_token");
+                const token = await getToken();
 
                 if (token) {
                     const data = await apiRequest("/user");
@@ -48,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             } catch (error) {
                 console.error("Authentication check failed:", error);
-                await SecureStore.deleteItemAsync("auth_token");
+                await removeToken();
                 setUser(null);
             } finally {
                 setIsLoading(false);

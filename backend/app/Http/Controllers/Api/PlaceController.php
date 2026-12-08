@@ -5,18 +5,23 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Place;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PlaceController extends Controller
 {
-    /**
-     * Display all places belonging to the authenticated user.
-     */
     public function index(Request $request)
     {
         $places = $request->user()
             ->places()
             ->latest()
-            ->get();
+            ->get()
+            ->map(function ($place) use ($request) {
+                $place->image_url = $place->image_path
+                    ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
+                    : null;
+
+                return $place;
+            });
 
         return response()->json([
             'message' => 'Places retrieved successfully.',
@@ -24,9 +29,6 @@ class PlaceController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created place.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -34,10 +36,21 @@ class PlaceController extends Controller
             'address' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
-            'image_path' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:5120'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $request->file('image')
+                ->store('places', 'public');
+        }
+
+        unset($validated['image']);
+
         $place = $request->user()->places()->create($validated);
+
+        $place->image_url = $place->image_path
+            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
+            : null;
 
         return response()->json([
             'message' => 'Place created successfully.',
@@ -45,14 +58,15 @@ class PlaceController extends Controller
         ], 201);
     }
 
-    /**
-     * Display the specified place.
-     */
     public function show(Request $request, Place $place)
     {
         $place = $request->user()
             ->places()
             ->findOrFail($place->id);
+
+        $place->image_url = $place->image_path
+            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
+            : null;
 
         return response()->json([
             'message' => 'Place retrieved successfully.',
@@ -60,9 +74,6 @@ class PlaceController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified place.
-     */
     public function update(Request $request, Place $place)
     {
         $place = $request->user()
@@ -74,10 +85,25 @@ class PlaceController extends Controller
             'address' => ['sometimes', 'required', 'string', 'max:255'],
             'category' => ['sometimes', 'required', 'string', 'max:100'],
             'notes' => ['sometimes', 'nullable', 'string'],
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'image' => ['sometimes', 'nullable', 'image', 'max:5120'],
         ]);
 
+        if ($request->hasFile('image')) {
+            if ($place->image_path) {
+                Storage::disk('public')->delete($place->image_path);
+            }
+
+            $validated['image_path'] = $request->file('image')
+                ->store('places', 'public');
+        }
+
+        unset($validated['image']);
+
         $place->update($validated);
+
+        $place->image_url = $place->image_path
+            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
+            : null;
 
         return response()->json([
             'message' => 'Place updated successfully.',
@@ -85,14 +111,15 @@ class PlaceController extends Controller
         ]);
     }
 
-    /**
-     * Delete the specified place.
-     */
     public function destroy(Request $request, Place $place)
     {
         $place = $request->user()
             ->places()
             ->findOrFail($place->id);
+
+        if ($place->image_path) {
+            Storage::disk('public')->delete($place->image_path);
+        }
 
         $place->delete();
 

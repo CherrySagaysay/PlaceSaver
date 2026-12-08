@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -66,9 +65,7 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
 
   // Create a new place through Laravel.
   const addPlace = async (place: Place): Promise<Place> => {
-    const { id, image, ...placeData } = place;
-
-    const newPlace = await PlaceService.createPlace(placeData);
+    const newPlace = await PlaceService.createPlace(place);
 
     setPlaces((currentPlaces) => [...currentPlaces, newPlace]);
 

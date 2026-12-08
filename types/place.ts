@@ -14,4 +14,5 @@ export type Place = {
   category: PlaceCategory;
   notes: string;
   image?: string;
-}; // Every Place object in our app should have these properties.
+  imageBase64?: string;
+};

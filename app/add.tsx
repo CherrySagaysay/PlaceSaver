@@ -17,6 +17,7 @@ export default function AddPlaceScreen() {
     const [notes, setNotes] = useState("");
     const [category, setCategory] = useState(CATEGORIES[0]);
     const [image, setImage] = useState<string | undefined>();
+    const [imageBase64, setImageBase64] = useState<string | undefined>();
     const [showImage, setShowImage] = useState(false);
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
@@ -41,8 +42,10 @@ export default function AddPlaceScreen() {
                 }
             );
 
+            setImage(optimizedImage.uri);
+
             if (optimizedImage.base64) {
-                setImage(
+                setImageBase64(
                     `data:image/jpeg;base64,${optimizedImage.base64}`
                 );
             }
@@ -68,6 +71,7 @@ export default function AddPlaceScreen() {
             category,
             notes: notes.trim(),
             image,
+            imageBase64,
         };
 
         try {
