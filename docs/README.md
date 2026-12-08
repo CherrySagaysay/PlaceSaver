@@ -245,3 +245,37 @@ This allows Laravel to reload the updated environment configuration.
 ### 5. Verify the Database Connection
 
 Ensure that MySQL is running and that the database credentials in `.env` are correct before proceeding with migrations.
+
+
+## Database Migration and Storage Setup
+
+After configuring the database connection, prepare the Laravel database tables and file storage.
+
+### 1. Run Database Migrations
+
+Inside the `backend` folder, execute:
+
+```bash
+php artisan migrate
+```
+
+This creates the database tables defined in the Laravel migration files.
+
+### 2. Create the Storage Symbolic Link
+
+Run:
+
+```bash
+php artisan storage:link
+```
+
+This creates a symbolic link that allows publicly accessible uploaded files to be served from Laravel's public storage directory.
+
+### 3. Verify the Setup
+
+- Open phpMyAdmin and check whether the database tables were created.
+- Confirm that the `public/storage` link exists.
+- Ensure the Laravel application can access the configured database.
+
+The database and storage are now prepared for the backend application.
+
