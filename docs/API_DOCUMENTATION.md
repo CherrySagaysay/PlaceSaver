@@ -208,3 +208,55 @@ Accept: application/json
 - Places are ordered from newest to oldest.
 - The `image_url` contains the accessible image URL when an image exists; otherwise, it is `null`.
 - If the user has no saved places, the `places` array will be empty.
+
+
+## 6. Retrieve a Single Place
+
+Retrieves the details of a specific place owned by the authenticated user.
+
+- **Method:** GET
+- **Endpoint:** `/places/{place}`
+- **Authentication:** Required
+
+### URL Parameter
+
+| Parameter | Description |
+|---|---|
+| `place` | ID of the place to retrieve |
+
+### Request Headers
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+### Example Request
+
+```http
+GET /api/places/1
+```
+
+### Successful Response (200)
+
+```json
+{
+    "message": "Place retrieved successfully.",
+    "place": {
+        "id": 1,
+        "name": "Mountain View",
+        "address": "Cebu City",
+        "category": "Nature",
+        "notes": "Beautiful place to visit.",
+        "image_path": "places/example.jpg",
+        "image_url": "http://YOUR_SERVER_IP:8000/storage/places/example.jpg"
+    }
+}
+```
+
+### Description
+
+- Returns the details of the requested place.
+- The place must belong to the authenticated user.
+- If the place does not exist or belongs to another user, the API returns a 404 Not Found response.
+- The `image_url` is `null` when the place has no uploaded image.
