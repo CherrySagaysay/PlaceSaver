@@ -6,6 +6,8 @@ import {
   TextInput,
   View,
   useWindowDimensions,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePlaces } from "../../context/PlaceContext";
