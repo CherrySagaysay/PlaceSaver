@@ -3,9 +3,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CATEGORIES } from "../constants/categories";
 import { useState } from "react";
 import { usePlaces } from "../context/PlaceContext";
+import { useRouter } from "expo-router";
 
 export default function CategoriesScreen() {
-  const { places } = usePlaces();
+  const router = useRouter();
+  const { places, isLoading } = usePlaces();
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     null,
@@ -13,8 +15,8 @@ export default function CategoriesScreen() {
 
   const filteredPlaces = selectedCategory
     ? places.filter(
-        (place) => place.category === selectedCategory,
-      )
+      (place) => place.category === selectedCategory,
+    )
     : [];
 
   return (
@@ -42,7 +44,7 @@ export default function CategoriesScreen() {
                 style={[
                   styles.categoryButton,
                   selectedCategory === category &&
-                    styles.selectedCategoryButton,
+                  styles.selectedCategoryButton,
                 ]}
                 onPress={() =>
                   setSelectedCategory(category)
@@ -52,7 +54,7 @@ export default function CategoriesScreen() {
                   style={[
                     styles.categoryButtonText,
                     selectedCategory === category &&
-                      styles.selectedCategoryButtonText,
+                    styles.selectedCategoryButtonText,
                   ]}
                 >
                   {category}
@@ -68,11 +70,16 @@ export default function CategoriesScreen() {
               {selectedCategory} Places
             </Text>
 
-            {filteredPlaces.length === 0 ? (
+            {isLoading ? (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>
-                  No places found
+                <Text style={styles.emptyTitle}>Loading places...</Text>
+                <Text style={styles.emptyText}>
+                  Please wait while your places are being loaded.
                 </Text>
+              </View>
+            ) : filteredPlaces.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No places found</Text>
 
                 <Text style={styles.emptyText}>
                   No places have been saved in this category yet.
@@ -80,24 +87,29 @@ export default function CategoriesScreen() {
               </View>
             ) : (
               filteredPlaces.map((place) => (
-                <View
+                <Pressable
                   key={place.id}
-                  style={styles.placeItem}
+                  style={({ pressed }) => [
+                    styles.placeItem,
+                    pressed && styles.placeItemPressed,
+                  ]}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/details",
+                      params: { id: place.id },
+                    })
+                  }
                 >
-                  <Text style={styles.placeName}>
-                    {place.name}
-                  </Text>
+                  <Text style={styles.placeName}>{place.name}</Text>
 
-                  <Text style={styles.placeAddress}>
-                    {place.address}
-                  </Text>
+                  <Text style={styles.placeAddress}>{place.address}</Text>
 
                   <View style={styles.categoryBadge}>
                     <Text style={styles.placeCategory}>
                       {place.category}
                     </Text>
                   </View>
-                </View>
+                </Pressable>
               ))
             )}
           </View>
@@ -253,4 +265,9 @@ const styles = StyleSheet.create({
     color: "#64748B",
     lineHeight: 20,
   },
+
+  placeItemPressed: {
+    opacity: 0.7,
+  },
+
 });
