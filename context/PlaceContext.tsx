@@ -25,6 +25,9 @@ import { createReverbConnection } from "../services/reverb";
 type PlaceContextType = {
   places: Place[];
   isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
+  refreshPlaces: () => Promise<void>;
   addPlace: (place: Place) => Promise<Place>;
   updatePlace: (updatedPlace: Place) => Promise<Place>;
   deletePlace: (id: string) => Promise<void>;
@@ -37,6 +40,8 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
 
   const [places, setPlaces] = useState<Place[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const userId = user ? String(user.id) : null;
   const syncLock = useRef(false);
@@ -72,10 +77,40 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       console.error("Failed to synchronize and refresh places:", error);
+      throw error;
     } finally {
       syncLock.current = false;
     }
   };
+
+
+  const refreshPlaces = async () => {
+    if (!userId) return;
+
+    if (syncLock.current) {
+      return;
+    }
+
+    setIsRefreshing(true);
+    setError(null);
+
+    try {
+      await synchronizeAndRefresh();
+    } catch (err) {
+      console.error("Failed to refresh places:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to refresh places. Please try again."
+      );
+
+      throw err;
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
 
   // Load local places first, then synchronize pending changes.
   useEffect(() => {
@@ -119,9 +154,17 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
             setPlaces(latestLocalPlaces);
           }
         }
-      } catch (error) {
-        console.error("Failed to load places:", error);
-      } finally {
+      }
+      catch (err) {
+        console.error("Failed to load places:", err);
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your places. Please try again."
+        );
+      }
+      finally {
         if (isActive) {
           setIsLoading(false);
         }
@@ -316,6 +359,9 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       value={{
         places,
         isLoading,
+        isRefreshing,
+        error,
+        refreshPlaces,
         addPlace,
         updatePlace,
         deletePlace,
