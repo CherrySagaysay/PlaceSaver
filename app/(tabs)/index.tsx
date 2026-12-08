@@ -6,6 +6,8 @@ import {
   TextInput,
   View,
   useWindowDimensions,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePlaces } from "../../context/PlaceContext";
@@ -14,7 +16,13 @@ import { useState } from "react";
 import PlaceCard from "../../components/PlaceCard";
 
 export default function HomeScreen() {
-  const { places, isLoading } = usePlaces();
+  const {
+    places,
+    isLoading,
+    isRefreshing,
+    error,
+    refreshPlaces,
+  } = usePlaces();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const { width } = useWindowDimensions();
@@ -43,6 +51,18 @@ export default function HomeScreen() {
         data={filteredPlaces}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              void refreshPlaces().catch(() => {});
+            }}
+            tintColor="#0D9488"
+            colors={["#0D9488"]}
+            title="Refreshing your places..."
+            titleColor="#64748B"
+          />
+        }
         ListHeaderComponent={
           <View>
             <View style={styles.topHeader}>
@@ -76,6 +96,29 @@ export default function HomeScreen() {
                 </Pressable>
               )}
             </View>
+
+            {error && (
+              <View style={styles.errorBanner}>
+                <View style={styles.errorMessageContainer}>
+                  <Text style={styles.errorTitle}>Couldn't refresh places</Text>
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+            
+                <Pressable
+                  style={styles.retryButton}
+                  onPress={() => {
+                    void refreshPlaces().catch(() => {});
+                  }}
+                  disabled={isRefreshing}
+                >
+                  {isRefreshing ? (
+                    <ActivityIndicator size="small" color="#0D9488" />
+                  ) : (
+                    <Text style={styles.retryButtonText}>Retry</Text>
+                  )}
+                </Pressable>
+              </View>
+            )}
 
             <View style={styles.summaryCard}>
               <View style={styles.summaryTop}>
@@ -153,20 +196,32 @@ export default function HomeScreen() {
               <Text style={styles.emptyIconText}>⌖</Text>
             </View>
 
+            {isLoading && (
+              <ActivityIndicator
+                size="large"
+                color="#0D9488"
+                style={{ marginBottom: 12 }}
+              />
+            )}
+
             <Text style={styles.emptyTitle}>
               {isLoading
                 ? "Loading your places..."
-                : search.trim()
-                  ? "No places found"
-                  : "Your collection starts here"}
+                : error && places.length === 0
+                  ? "Couldn't load your places"
+                  : search.trim()
+                    ? "No places found"
+                    : "Your collection starts here"}
             </Text>
 
             <Text style={styles.emptyText}>
               {isLoading
                 ? "Please wait while your places are being loaded."
-                : search.trim()
-                  ? "Try another search term or clear your search."
-                  : "Save your favorite destinations and keep your memories organized."}
+                : error && places.length === 0
+                  ? "Please check your connection and try again."
+                  : search.trim()
+                    ? "Try another search term or clear your search."
+                    : "Save your favorite destinations and keep your memories organized."}
             </Text>
 
             {!isLoading && !search.trim() && (
@@ -412,5 +467,46 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 12,
     marginTop: 20,
+  },
+
+  errorBanner: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+  backgroundColor: "#FEF2F2",
+  borderWidth: 1,
+  borderColor: "#FECACA",
+  borderRadius: 14,
+  padding: 14,
+  marginBottom: 18,
+  },
+  
+  errorMessageContainer: {
+    flex: 1,
+  },
+  errorTitle: {
+    color: "#991B1B",
+    fontSize: 13,
+    fontWeight: "800",
+    marginBottom: 3,
+  },
+  errorText: {
+    color: "#B91C1C",
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  retryButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
+  },
+  retryButtonText: {
+    color: "#B91C1C",
+    fontSize: 12,
+    fontWeight: "800",
   },
 });

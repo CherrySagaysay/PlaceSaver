@@ -25,6 +25,9 @@ import { createReverbConnection } from "../services/reverb";
 type PlaceContextType = {
   places: Place[];
   isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
+  refreshPlaces: () => Promise<void>;
   addPlace: (place: Place) => Promise<Place>;
   updatePlace: (updatedPlace: Place) => Promise<Place>;
   deletePlace: (id: string) => Promise<void>;
@@ -35,8 +38,10 @@ const PlaceContext = createContext<PlaceContextType | undefined>(undefined);
 export function PlaceProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+const [places, setPlaces] = useState<Place[]>([]);
+const [isLoading, setIsLoading] = useState(true);
+const [isRefreshing, setIsRefreshing] = useState(false);
+const [error, setError] = useState<string | null>(null);
 
   const userId = user ? String(user.id) : null;
   const syncLock = useRef(false);
@@ -76,6 +81,45 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       syncLock.current = false;
     }
   };
+
+  const refreshPlaces = async () => {
+  if (!userId) return;
+
+  if (syncLock.current) {
+    return;
+  }
+
+  setIsRefreshing(true);
+  setError(null);
+
+  try {
+    await synchronizeAndRefresh();
+
+    const pending = await getPendingOperations(userId);
+
+    if (pending.length === 0) {
+      const fetchedPlaces = await PlaceService.getPlaces();
+
+      await saveLocalPlaces(userId, fetchedPlaces);
+      setPlaces(fetchedPlaces);
+    } else {
+      const latestLocalPlaces = await getLocalPlaces(userId);
+      setPlaces(latestLocalPlaces);
+    }
+  } catch (err) {
+    console.error("Failed to refresh places:", err);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to refresh places. Please try again."
+    );
+
+    throw err;
+  } finally {
+    setIsRefreshing(false);
+  }
+};
 
   // Load local places first, then synchronize pending changes.
   useEffect(() => {
@@ -119,9 +163,17 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
             setPlaces(latestLocalPlaces);
           }
         }
-      } catch (error) {
-        console.error("Failed to load places:", error);
-      } finally {
+      } 
+      catch (err) {
+        console.error("Failed to load places:", err);
+      
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your places. Please try again."
+        );
+      }
+      finally {
         if (isActive) {
           setIsLoading(false);
         }
@@ -316,6 +368,9 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       value={{
         places,
         isLoading,
+        isRefreshing,
+        error,
+        refreshPlaces,
         addPlace,
         updatePlace,
         deletePlace,
