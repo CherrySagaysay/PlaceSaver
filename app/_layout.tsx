@@ -1,11 +1,53 @@
-// Root layout component for the Expo Router
-import { Stack } from "expo-router";
+
+import { useEffect } from "react";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { ActivityIndicator, View } from "react-native";
 import { PlaceProvider } from "../context/PlaceContext";
+import { AuthProvider, useAuth } from "../context/AuthContext";
+
+function Navigation() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+  const segments = useSegments();
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    const currentScreen = segments[0];
+    const isAuthScreen =
+      currentScreen === "login" || currentScreen === "register";
+
+    if (!isAuthenticated && !isAuthScreen) {
+      router.replace("/login");
+    } else if (isAuthenticated && isAuthScreen) {
+      router.replace("/");
+    }
+  }, [isAuthenticated, isLoading, segments]);
+
+  if (isLoading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#F4F8FC",
+        }}
+      >
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    );
+  }
+
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
 
 export default function RootLayout() {
   return (
-    <PlaceProvider>
-      <Stack />
-    </PlaceProvider>
+    <AuthProvider>
+      <PlaceProvider>
+        <Navigation />
+      </PlaceProvider>
+    </AuthProvider>
   );
 }
