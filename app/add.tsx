@@ -10,6 +10,7 @@ import {
     Alert,
     KeyboardAvoidingView,
     Platform,
+    ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
@@ -292,10 +293,21 @@ export default function AddPlaceScreen() {
                         onPress={handleSave}
                         disabled={isSaving}
                     >
-                        <Save size={19} color="#FFFFFF" />
-                        <Text style={styles.saveButtonText}>
-                            {isSaving ? "Saving Place..." : "Save Place"}
-                        </Text>
+                        {isSaving ? (
+                            <>
+                                <ActivityIndicator size="small" color="#FFFFFF" />
+                                <Text style={styles.saveButtonText}>
+                                    Saving Place...
+                                </Text>
+                            </>
+                        ) : (
+                            <>
+                                <Save size={19} color="#FFFFFF" />
+                                <Text style={styles.saveButtonText}>
+                                    Save Place
+                                </Text>
+                            </>
+                        )}
                     </Pressable>
 
                     <Text style={styles.footerText}>
