@@ -424,3 +424,54 @@ DELETE /api/places/1
 - If the place has an uploaded image, the stored image file is also deleted.
 - A `PlaceChanged` event is broadcast when a place is deleted.
 - Returns 404 if the place does not exist or does not belong to the authenticated user.
+
+
+## 10. Validation and Error Responses
+
+The API validates incoming requests to ensure that submitted data follows the required format and rules.
+
+### Validation Rules
+
+| Field | Validation |
+|---|---|
+| `name` | Required, string, maximum 255 characters |
+| `address` | Required, string, maximum 255 characters |
+| `category` | Required, string, maximum 100 characters |
+| `notes` | Optional, nullable string |
+| `image` | Optional image file, maximum 5120 KB |
+
+For updates, fields are optional, but provided `name`, `address`, and `category` values must not be empty.
+
+### Common HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Request successful |
+| 201 | Resource successfully created |
+| 401 | Authentication required or invalid |
+| 404 | Requested place not found or does not belong to the authenticated user |
+| 422 | Validation error or invalid login credentials |
+
+### Example Validation Error Response (422)
+
+```json
+{
+    "message": "The given data was invalid.",
+    "errors": {
+        "name": [
+            "The name field is required."
+        ]
+    }
+}
+```
+
+### Authentication Error
+
+Protected endpoints require a valid Sanctum bearer token. Requests without valid authentication cannot access protected resources.
+
+### Important Notes
+
+- Always include the `Authorization: Bearer YOUR_ACCESS_TOKEN` header for protected endpoints.
+- Use `Accept: application/json` to receive JSON responses.
+- Use `multipart/form-data` when uploading images.
+- Users can only retrieve, update, or delete their own places.
