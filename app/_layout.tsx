@@ -39,7 +39,17 @@ function Navigation() {
     );
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+return (
+  <Stack screenOptions={{ headerShown: false }}>
+    <Stack.Screen name="(tabs)" />
+    <Stack.Screen name="add" />
+    <Stack.Screen name="details" />
+    <Stack.Screen name="edit" />
+    <Stack.Screen name="login" />
+    <Stack.Screen name="register" />
+  </Stack>
+);
+
 }
 
 export default function RootLayout() {
