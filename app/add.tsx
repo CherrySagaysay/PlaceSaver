@@ -49,33 +49,48 @@ export default function AddPlaceScreen() {
     const [isPickingImage, setIsPickingImage] = useState(false);
 
     const pickImage = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 0.8,
-        });
+        if (isPickingImage || isSaving) return;
 
-        if (!result.canceled) {
-            const asset = result.assets[0];
+        setIsPickingImage(true);
 
-            const optimizedImage = await ImageManipulator.manipulateAsync(
-                asset.uri,
-                [{ resize: { width: 800 } }],
-                {
-                    compress: 0.6,
-                    format: ImageManipulator.SaveFormat.JPEG,
-                    base64: true,
-                }
-            );
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                allowsEditing: true,
+                aspect: [4, 3],
+                quality: 0.8,
+            });
 
-            setImage(optimizedImage.uri);
+            if (!result.canceled) {
+                const asset = result.assets[0];
 
-            if (optimizedImage.base64) {
-                setImageBase64(
-                    `data:image/jpeg;base64,${optimizedImage.base64}`
+                const optimizedImage = await ImageManipulator.manipulateAsync(
+                    asset.uri,
+                    [{ resize: { width: 800 } }],
+                    {
+                        compress: 0.6,
+                        format: ImageManipulator.SaveFormat.JPEG,
+                        base64: true,
+                    }
                 );
+
+                setImage(optimizedImage.uri);
+
+                if (optimizedImage.base64) {
+                    setImageBase64(
+                        `data:image/jpeg;base64,${optimizedImage.base64}`
+                    );
+                }
             }
+        } catch (error) {
+            console.error("Failed to select image:", error);
+
+            Alert.alert(
+                "Image Selection Failed",
+                "Unable to select or process this image. Please try again."
+            );
+        } finally {
+            setIsPickingImage(false);
         }
     };
 
