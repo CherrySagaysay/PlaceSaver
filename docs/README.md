@@ -201,3 +201,47 @@ npm install
 ```
 
 The Laravel backend is now prepared for environment and database configuration.
+
+
+## Environment and Database Configuration
+
+Configure the Laravel environment file to connect the backend application to the MySQL database.
+
+### 1. Open the Environment File
+
+Inside the `backend` folder, open the `.env` file.
+
+### 2. Configure the Database Connection
+
+Update the database settings:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=placesaver
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Use the database name, username, and password configured in your local MySQL environment.
+
+### 3. Create the Database
+
+1. Start MySQL using XAMPP or your chosen database environment.
+2. Open phpMyAdmin.
+3. Create a database named `placesaver`, or use the database name configured in `.env`.
+
+### 4. Clear Laravel Configuration Cache
+
+Run:
+
+```bash
+php artisan config:clear
+```
+
+This allows Laravel to reload the updated environment configuration.
+
+### 5. Verify the Database Connection
+
+Ensure that MySQL is running and that the database credentials in `.env` are correct before proceeding with migrations.
