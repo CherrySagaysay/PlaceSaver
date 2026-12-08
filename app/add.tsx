@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { usePlaces } from "../context/PlaceContext";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
+import { saveImageLocally } from "../services/imageStorage";
 
 export default function AddPlaceScreen() {
     const router = useRouter();
@@ -17,7 +18,9 @@ export default function AddPlaceScreen() {
     const [notes, setNotes] = useState("");
     const [category, setCategory] = useState(CATEGORIES[0]);
     const [image, setImage] = useState<string | undefined>();
+    const [imageBase64, setImageBase64] = useState<string | undefined>();
     const [showImage, setShowImage] = useState(false);
+    const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -40,32 +43,55 @@ export default function AddPlaceScreen() {
                 }
             );
 
+            setImage(optimizedImage.uri);
+
             if (optimizedImage.base64) {
-                setImage(
+                setImageBase64(
                     `data:image/jpeg;base64,${optimizedImage.base64}`
                 );
             }
         }
     };
 
-    const handleSave = () => {
-      if (!name.trim() || !address.trim()) {
-        alert("Please enter the place name and address.");
-        return;
-      }
-    
-      const newPlace = {
-        id: Date.now().toString(),
-        name: name.trim(),
-        address: address.trim(),
-        category,
-        notes: notes.trim(),
-        image,
-      };
-    
-      addPlace(newPlace);
-      router.replace({ pathname: "/" });
+
+    const handleSave = async () => {
+        if (!name.trim()) {
+            alert("Please enter a place name.");
+            return;
+        }
+
+        if (!address.trim()) {
+            alert("Please enter an address.");
+            return;
+        }
+
+        const savedImage = image
+            ? await saveImageLocally(image, imageBase64)
+            : undefined;
+
+        const newPlace = {
+            id: Date.now().toString(),
+            name: name.trim(),
+            address: address.trim(),
+            category,
+            notes: notes.trim(),
+            image: savedImage?.image,
+            imageBase64: savedImage?.imageBase64,
+        };
+
+        try {
+            await addPlace(newPlace);
+            setShowSaveSuccess(true);
+        } catch (error) {
+            console.error("Failed to save place:", error);
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to save place. Please try again."
+            );
+        }
     };
+
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -187,6 +213,37 @@ export default function AddPlaceScreen() {
                     )}
                 </View>
             </Modal>
+
+            <Modal
+                visible={showSaveSuccess}
+                transparent
+                animationType="fade"
+            >
+                <View style={styles.successModalOverlay}>
+                    <View style={styles.successModalCard}>
+                        <Text style={styles.successIcon}>✓</Text>
+
+                        <Text style={styles.successTitle}>
+                            Place Saved Successfully!
+                        </Text>
+
+                        <Text style={styles.successText}>
+                            Your place has been added to your collection.
+                        </Text>
+
+                        <Pressable
+                            style={styles.successButton}
+                            onPress={() => {
+                                setShowSaveSuccess(false);
+                                router.replace("/");
+                            }}
+                        >
+                            <Text style={styles.successButtonText}>OK</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal>
+
         </SafeAreaView>
     );
 }
@@ -344,4 +401,59 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         color: "#1E293B",
     },
+
+    successModalOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(15, 23, 42, 0.5)",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 20,
+    },
+
+    successModalCard: {
+        width: "100%",
+        maxWidth: 400,
+        padding: 24,
+        borderRadius: 18,
+        backgroundColor: "#FFFFFF",
+        alignItems: "center",
+    },
+
+    successIcon: {
+        fontSize: 42,
+        fontWeight: "bold",
+        color: "#16A34A",
+        marginBottom: 10,
+    },
+
+    successTitle: {
+        fontSize: 21,
+        fontWeight: "bold",
+        color: "#1E293B",
+        textAlign: "center",
+        marginBottom: 8,
+    },
+
+    successText: {
+        fontSize: 15,
+        color: "#64748B",
+        lineHeight: 22,
+        textAlign: "center",
+        marginBottom: 20,
+    },
+
+    successButton: {
+        width: "100%",
+        paddingVertical: 13,
+        borderRadius: 12,
+        backgroundColor: "#2563EB",
+        alignItems: "center",
+    },
+
+    successButtonText: {
+        fontSize: 15,
+        fontWeight: "bold",
+        color: "#FFFFFF",
+    },
+
 });
