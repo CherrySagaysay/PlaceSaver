@@ -132,3 +132,30 @@ PlaceSaver follows a client-server architecture. The React Native mobile applica
 7. The application displays the updated information to the user.
 
 This architecture allows the mobile application and backend to work together while keeping data management and authentication on the server side.
+
+
+## System Prerequisites
+
+Before installing and running PlaceSaver, ensure that the following tools and software are available:
+
+### Mobile Application Requirements
+
+- Node.js and npm
+- Expo CLI and Expo Go application
+- Git
+- Code editor such as Visual Studio Code
+
+### Backend Requirements
+
+- PHP
+- Composer
+- Laravel
+- MySQL
+- XAMPP or another compatible local development environment
+
+### Recommended Setup
+
+- A computer with a stable development environment
+- An Android device or emulator for testing
+- A stable network connection for communication between the mobile application and Laravel backend
+
