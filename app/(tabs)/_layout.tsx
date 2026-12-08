@@ -1,5 +1,5 @@
-
 import { Tabs } from "expo-router";
+import { House, Grid2X2, UserRound } from "lucide-react-native";
 
 export default function TabLayout() {
   return (
@@ -11,6 +11,7 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: "#FFFFFF",
           borderTopColor: "#E9EFF3",
+          borderTopWidth: 1,
           height: 65,
           paddingTop: 8,
           paddingBottom: 8,
@@ -26,6 +27,9 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarLabel: "Home",
+          tabBarIcon: ({ color, size }) => (
+            <House color={color} size={size} strokeWidth={2} />
+          ),
         }}
       />
 
@@ -34,6 +38,9 @@ export default function TabLayout() {
         options={{
           title: "Categories",
           tabBarLabel: "Categories",
+          tabBarIcon: ({ color, size }) => (
+            <Grid2X2 color={color} size={size} strokeWidth={2} />
+          ),
         }}
       />
 
@@ -42,6 +49,9 @@ export default function TabLayout() {
         options={{
           title: "Profile",
           tabBarLabel: "Profile",
+          tabBarIcon: ({ color, size }) => (
+            <UserRound color={color} size={size} strokeWidth={2} />
+          ),
         }}
       />
     </Tabs>
