@@ -71,3 +71,39 @@ PlaceSaver uses the following technologies for mobile application development an
 | AsyncStorage / SecureStore | Persistent storage for mobile application data and sessions |
 | Context API | Mobile application state management |
 | Laravel Reverb | Real-time communication and updates |
+
+
+## Project Folder Structure
+
+PlaceSaver is organized into separate directories for the mobile application and Laravel backend.
+
+### Main Project Directories
+
+```text
+PlaceSaver/
+├── app/
+├── assets/
+├── components/
+├── constants/
+├── contexts/
+├── hooks/
+├── backend/
+├── docs/
+├── package.json
+└── app.json
+```
+
+### Directory Descriptions
+
+| Directory / File | Purpose |
+|---|---|
+| `app/` | Contains the mobile application's screens and navigation routes |
+| `assets/` | Stores images, icons, and other static resources |
+| `components/` | Contains reusable UI components |
+| `constants/` | Stores shared application constants |
+| `contexts/` | Contains Context API state management |
+| `hooks/` | Contains reusable custom hooks |
+| `backend/` | Contains the Laravel backend application |
+| `docs/` | Stores project documentation |
+| `package.json` | Defines mobile application dependencies and scripts |
+| `app.json` | Contains Expo application configuration |
