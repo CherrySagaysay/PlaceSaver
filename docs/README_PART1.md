@@ -53,3 +53,21 @@ Users can register and log in to access their accounts and manage their own save
 
 ### 8. Backend Integration
 The mobile application communicates with a Laravel backend through RESTful API endpoints to manage user accounts and place records.
+
+
+## Technology Stack
+
+PlaceSaver uses the following technologies for mobile application development and backend integration.
+
+| Technology | Purpose |
+|---|---|
+| React Native | Development of the cross-platform mobile application |
+| Expo | Development tools and environment for React Native |
+| JavaScript / TypeScript | Application programming languages |
+| Laravel | Backend application and RESTful API development |
+| PHP | Backend programming language |
+| MySQL | Database management |
+| Laravel Sanctum | Token-based user authentication |
+| AsyncStorage / SecureStore | Persistent storage for mobile application data and sessions |
+| Context API | Mobile application state management |
+| Laravel Reverb | Real-time communication and updates |
