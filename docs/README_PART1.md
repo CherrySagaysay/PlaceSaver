@@ -107,3 +107,28 @@ PlaceSaver/
 | `docs/` | Stores project documentation |
 | `package.json` | Defines mobile application dependencies and scripts |
 | `app.json` | Contains Expo application configuration |
+
+
+## System Architecture
+
+PlaceSaver follows a client-server architecture. The React Native mobile application serves as the client, while the Laravel application handles backend operations, authentication, and communication with the MySQL database.
+
+### Main Components
+
+1. **Mobile Application (React Native + Expo)** – Provides the user interface and allows users to manage their saved places.
+2. **Laravel Backend** – Handles API requests, validates data, and processes application operations.
+3. **RESTful API** – Connects the mobile application to the Laravel backend.
+4. **Laravel Sanctum** – Handles token-based authentication for protected API requests.
+5. **MySQL Database** – Stores user accounts and saved place records.
+
+## Application Workflow
+
+1. The user opens the PlaceSaver mobile application.
+2. The user registers or logs in to their account.
+3. The application communicates with the Laravel backend through API requests.
+4. The backend validates the request and checks the user's authentication.
+5. The backend retrieves or updates the appropriate records in the MySQL database.
+6. The backend returns a response to the mobile application.
+7. The application displays the updated information to the user.
+
+This architecture allows the mobile application and backend to work together while keeping data management and authentication on the server side.
