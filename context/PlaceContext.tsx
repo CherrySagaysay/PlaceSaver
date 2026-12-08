@@ -163,9 +163,17 @@ const [error, setError] = useState<string | null>(null);
             setPlaces(latestLocalPlaces);
           }
         }
-      } catch (error) {
-        console.error("Failed to load places:", error);
-      } finally {
+      } 
+      catch (err) {
+        console.error("Failed to load places:", err);
+      
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your places. Please try again."
+        );
+      }
+      finally {
         if (isActive) {
           setIsLoading(false);
         }
