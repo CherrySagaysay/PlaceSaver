@@ -38,10 +38,10 @@ const PlaceContext = createContext<PlaceContextType | undefined>(undefined);
 export function PlaceProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
-const [places, setPlaces] = useState<Place[]>([]);
-const [isLoading, setIsLoading] = useState(true);
-const [isRefreshing, setIsRefreshing] = useState(false);
-const [error, setError] = useState<string | null>(null);
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const userId = user ? String(user.id) : null;
   const syncLock = useRef(false);
@@ -77,49 +77,50 @@ const [error, setError] = useState<string | null>(null);
       }
     } catch (error) {
       console.error("Failed to synchronize and refresh places:", error);
+      throw error;
     } finally {
       syncLock.current = false;
     }
   };
 
   const refreshPlaces = async () => {
-  if (!userId) return;
+    if (!userId) return;
 
-  if (syncLock.current) {
-    return;
-  }
-
-  setIsRefreshing(true);
-  setError(null);
-
-  try {
-    await synchronizeAndRefresh();
-
-    const pending = await getPendingOperations(userId);
-
-    if (pending.length === 0) {
-      const fetchedPlaces = await PlaceService.getPlaces();
-
-      await saveLocalPlaces(userId, fetchedPlaces);
-      setPlaces(fetchedPlaces);
-    } else {
-      const latestLocalPlaces = await getLocalPlaces(userId);
-      setPlaces(latestLocalPlaces);
+    if (syncLock.current) {
+      return;
     }
-  } catch (err) {
-    console.error("Failed to refresh places:", err);
 
-    setError(
-      err instanceof Error
-        ? err.message
-        : "Unable to refresh places. Please try again."
-    );
+    setIsRefreshing(true);
+    setError(null);
 
-    throw err;
-  } finally {
-    setIsRefreshing(false);
-  }
-};
+    try {
+      await synchronizeAndRefresh();
+
+      const pending = await getPendingOperations(userId);
+
+      if (pending.length === 0) {
+        const fetchedPlaces = await PlaceService.getPlaces();
+
+        await saveLocalPlaces(userId, fetchedPlaces);
+        setPlaces(fetchedPlaces);
+      } else {
+        const latestLocalPlaces = await getLocalPlaces(userId);
+        setPlaces(latestLocalPlaces);
+      }
+    } catch (err) {
+      console.error("Failed to refresh places:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to refresh places. Please try again."
+      );
+
+      throw err;
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Load local places first, then synchronize pending changes.
   useEffect(() => {
@@ -163,10 +164,10 @@ const [error, setError] = useState<string | null>(null);
             setPlaces(latestLocalPlaces);
           }
         }
-      } 
+      }
       catch (err) {
         console.error("Failed to load places:", err);
-      
+
         setError(
           err instanceof Error
             ? err.message

@@ -1,4 +1,3 @@
-
 import {
     View,
     Text,
@@ -11,6 +10,7 @@ import {
     Alert,
     KeyboardAvoidingView,
     Platform,
+    ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
@@ -46,35 +46,51 @@ export default function AddPlaceScreen() {
     const [showImage, setShowImage] = useState(false);
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isPickingImage, setIsPickingImage] = useState(false);
 
     const pickImage = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 0.8,
-        });
+        if (isPickingImage || isSaving) return;
 
-        if (!result.canceled) {
-            const asset = result.assets[0];
+        setIsPickingImage(true);
 
-            const optimizedImage = await ImageManipulator.manipulateAsync(
-                asset.uri,
-                [{ resize: { width: 800 } }],
-                {
-                    compress: 0.6,
-                    format: ImageManipulator.SaveFormat.JPEG,
-                    base64: true,
-                }
-            );
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                allowsEditing: true,
+                aspect: [4, 3],
+                quality: 0.8,
+            });
 
-            setImage(optimizedImage.uri);
+            if (!result.canceled) {
+                const asset = result.assets[0];
 
-            if (optimizedImage.base64) {
-                setImageBase64(
-                    `data:image/jpeg;base64,${optimizedImage.base64}`
+                const optimizedImage = await ImageManipulator.manipulateAsync(
+                    asset.uri,
+                    [{ resize: { width: 800 } }],
+                    {
+                        compress: 0.6,
+                        format: ImageManipulator.SaveFormat.JPEG,
+                        base64: true,
+                    }
                 );
+
+                setImage(optimizedImage.uri);
+
+                if (optimizedImage.base64) {
+                    setImageBase64(
+                        `data:image/jpeg;base64,${optimizedImage.base64}`
+                    );
+                }
             }
+        } catch (error) {
+            console.error("Failed to select image:", error);
+
+            Alert.alert(
+                "Image Selection Failed",
+                "Unable to select or process this image. Please try again."
+            );
+        } finally {
+            setIsPickingImage(false);
         }
     };
 
@@ -222,12 +238,23 @@ export default function AddPlaceScreen() {
                             style={({ pressed }) => [
                                 styles.photoButton,
                                 pressed && styles.pressed,
+                                isPickingImage && styles.disabledButton,
                             ]}
                             onPress={pickImage}
+                            disabled={isPickingImage || isSaving}
                         >
-                            <ImagePlus size={21} color="#0D9488" />
+                            {isPickingImage ? (
+                                <ActivityIndicator size="small" color="#0D9488" />
+                            ) : (
+                                <ImagePlus size={21} color="#0D9488" />
+                            )}
+
                             <Text style={styles.photoButtonText}>
-                                {image ? "Change Photo" : "Choose Photo"}
+                                {isPickingImage
+                                    ? "Processing Photo..."
+                                    : image
+                                        ? "Change Photo"
+                                        : "Choose Photo"}
                             </Text>
                         </Pressable>
 
@@ -293,10 +320,21 @@ export default function AddPlaceScreen() {
                         onPress={handleSave}
                         disabled={isSaving}
                     >
-                        <Save size={19} color="#FFFFFF" />
-                        <Text style={styles.saveButtonText}>
-                            {isSaving ? "Saving Place..." : "Save Place"}
-                        </Text>
+                        {isSaving ? (
+                            <>
+                                <ActivityIndicator size="small" color="#FFFFFF" />
+                                <Text style={styles.saveButtonText}>
+                                    Saving Place...
+                                </Text>
+                            </>
+                        ) : (
+                            <>
+                                <Save size={19} color="#FFFFFF" />
+                                <Text style={styles.saveButtonText}>
+                                    Save Place
+                                </Text>
+                            </>
+                        )}
                     </Pressable>
 
                     <Text style={styles.footerText}>
