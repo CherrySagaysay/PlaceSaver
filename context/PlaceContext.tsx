@@ -38,8 +38,10 @@ const PlaceContext = createContext<PlaceContextType | undefined>(undefined);
 export function PlaceProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+const [places, setPlaces] = useState<Place[]>([]);
+const [isLoading, setIsLoading] = useState(true);
+const [isRefreshing, setIsRefreshing] = useState(false);
+const [error, setError] = useState<string | null>(null);
 
   const userId = user ? String(user.id) : null;
   const syncLock = useRef(false);
