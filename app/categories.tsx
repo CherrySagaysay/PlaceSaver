@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 
 export default function CategoriesScreen() {
   const router = useRouter();
-  const { places } = usePlaces();
+  const { places, isLoading } = usePlaces();
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     null,
@@ -70,11 +70,16 @@ export default function CategoriesScreen() {
               {selectedCategory} Places
             </Text>
 
-            {filteredPlaces.length === 0 ? (
+            {isLoading ? (
               <View style={styles.emptyCard}>
-                <Text style={styles.emptyTitle}>
-                  No places found
+                <Text style={styles.emptyTitle}>Loading places...</Text>
+                <Text style={styles.emptyText}>
+                  Please wait while your places are being loaded.
                 </Text>
+              </View>
+            ) : filteredPlaces.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No places found</Text>
 
                 <Text style={styles.emptyText}>
                   No places have been saved in this category yet.
@@ -95,13 +100,9 @@ export default function CategoriesScreen() {
                     })
                   }
                 >
-                  <Text style={styles.placeName}>
-                    {place.name}
-                  </Text>
+                  <Text style={styles.placeName}>{place.name}</Text>
 
-                  <Text style={styles.placeAddress}>
-                    {place.address}
-                  </Text>
+                  <Text style={styles.placeAddress}>{place.address}</Text>
 
                   <View style={styles.categoryBadge}>
                     <Text style={styles.placeCategory}>

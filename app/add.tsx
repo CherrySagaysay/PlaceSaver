@@ -49,7 +49,8 @@ export default function AddPlaceScreen() {
         }
     };
 
-    const handleSave = () => {
+
+    const handleSave = async () => {
         if (!name.trim()) {
             alert("Please enter a place name.");
             return;
@@ -69,9 +70,19 @@ export default function AddPlaceScreen() {
             image,
         };
 
-        addPlace(newPlace);
-        setShowSaveSuccess(true);
+        try {
+            await addPlace(newPlace);
+            setShowSaveSuccess(true);
+        } catch (error) {
+            console.error("Failed to save place:", error);
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to save place. Please try again."
+            );
+        }
     };
+
 
     return (
         <SafeAreaView style={styles.safeArea}>

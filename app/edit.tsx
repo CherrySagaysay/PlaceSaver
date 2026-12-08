@@ -28,24 +28,41 @@ export default function EditPlaceScreen() {
   );
   const [notes, setNotes] = useState(place?.notes ?? "");
 
-  const handleUpdate = () => {
+
+  const handleUpdate = async () => {
     if (!place) return;
+
+    if (!name.trim() || !address.trim()) {
+      alert("Please enter both place name and address.");
+      return;
+    }
 
     const updatedPlace = {
       ...place,
-      name,
-      address,
+      name: name.trim(),
+      address: address.trim(),
       category,
-      notes,
+      notes: notes.trim(),
     };
 
-    updatePlace(updatedPlace);
+    try {
+      await updatePlace(updatedPlace);
 
-    router.replace({
-      pathname: "/details",
-      params: { id: place.id },
-    });
+      router.replace({
+        pathname: "/details",
+        params: { id: place.id },
+      });
+    } catch (error) {
+      console.error("Failed to update place:", error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to update place. Please try again."
+      );
+    }
   };
+
 
   return (
     <SafeAreaView style={styles.safeArea}>

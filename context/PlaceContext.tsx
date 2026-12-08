@@ -1,91 +1,122 @@
-//nag create ug PlaceContext.tsx nga file sa sulod sa context folder
-//
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+
 import { Place } from "../types/place";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useAuth } from "./AuthContext";
+import * as PlaceService from "../services/placeService";
 
 type PlaceContextType = {
   places: Place[];
-  addPlace: (place: Place) => void;
-  updatePlace: (updatedPlace: Place) => void;
-  deletePlace: (id: string) => void;
-
+  isLoading: boolean;
+  addPlace: (place: Place) => Promise<Place>;
+  updatePlace: (updatedPlace: Place) => Promise<Place>;
+  deletePlace: (id: string) => Promise<void>;
 };
 
 const PlaceContext = createContext<PlaceContextType | undefined>(undefined);
 
 export function PlaceProvider({ children }: { children: ReactNode }) {
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+
   const [places, setPlaces] = useState<Place[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Fetch places whenever the authenticated user changes.
   useEffect(() => {
-    const loadPlaces = async () => {
-      try {
-        const savedPlaces = await AsyncStorage.getItem("places");
+    let isActive = true;
 
-        if (savedPlaces) {
-          setPlaces(JSON.parse(savedPlaces));
-        } else {
-          setPlaces([]);
+    const loadPlaces = async () => {
+      if (authLoading) return;
+
+      if (!isAuthenticated || !user) {
+        setPlaces([]);
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const fetchedPlaces = await PlaceService.getPlaces();
+
+        if (isActive) {
+          setPlaces(fetchedPlaces);
         }
       } catch (error) {
         console.error("Failed to load places:", error);
-        setPlaces([]);
       } finally {
-        setIsLoaded(true);
+        if (isActive) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadPlaces();
-  }, []);
 
-  useEffect(() => {
-    if (!isLoaded) {
-      return;
-    }
-
-    const savePlaces = async () => {
-      try {
-        await AsyncStorage.setItem(
-          "places",
-          JSON.stringify(places),
-        );
-      } catch (error) {
-        console.error("Failed to save places:", error);
-      }
+    return () => {
+      isActive = false;
     };
+  }, [user?.id, isAuthenticated, authLoading]);
 
-    savePlaces();
-  }, [places, isLoaded]);
+  // Create a new place through Laravel.
+  const addPlace = async (place: Place): Promise<Place> => {
+    const { id, image, ...placeData } = place;
 
-  const addPlace = (place: Place) => {
-    setPlaces((currentPlaces) =>
-      [...currentPlaces, place]
-    ); //nag gamit ug spread operator para ma add ang bag-ong place sa existing list sa places
+    const newPlace = await PlaceService.createPlace(placeData);
+
+    setPlaces((currentPlaces) => [...currentPlaces, newPlace]);
+
+    return newPlace;
   };
 
-  const updatePlace = (updatedPlace: Place) => {
+  // Update an existing place through Laravel.
+  const updatePlace = async (
+    updatedPlace: Place
+  ): Promise<Place> => {
+    const savedPlace = await PlaceService.updatePlace(
+      updatedPlace.id,
+      updatedPlace
+    );
+
     setPlaces((currentPlaces) =>
       currentPlaces.map((place) =>
-        place.id === updatedPlace.id ? updatedPlace : place
+        place.id === savedPlace.id ? savedPlace : place
       )
+    );
+
+    return savedPlace;
+  };
+
+  // Delete a place through Laravel.
+  const deletePlace = async (id: string): Promise<void> => {
+    await PlaceService.deletePlace(id);
+
+    setPlaces((currentPlaces) =>
+      currentPlaces.filter((place) => place.id !== id)
     );
   };
 
-  const deletePlace = (id: string) => {
-    setPlaces((currentPlaces) =>
-      currentPlaces.filter((place) => place.id !== id)
-    ); //nag gamit ug filter method para ma remove ang place nga naay specific id gikan sa list sa places
-  };
-
   return (
-    <PlaceContext.Provider value={{ places, addPlace, updatePlace, deletePlace }}>
+    <PlaceContext.Provider
+      value={{
+        places,
+        isLoading,
+        addPlace,
+        updatePlace,
+        deletePlace,
+      }}
+    >
       {children}
     </PlaceContext.Provider>
   );
 }
 
-// This custom hook allows components to access the PlaceContext easily.
 export function usePlaces() {
   const context = useContext(PlaceContext);
 

@@ -20,14 +20,27 @@ export default function DetailsScreen() {
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!place) {
       return;
     }
 
-    deletePlace(place.id);
-    setShowDeleteModal(false);
-    setShowDeleteSuccess(true);
+    try {
+      await deletePlace(place.id);
+
+      setShowDeleteModal(false);
+      setShowDeleteSuccess(true);
+    } catch (error) {
+      console.error("Failed to delete place:", error);
+
+      setShowDeleteModal(false);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to delete place. Please try again."
+      );
+    }
   };
 
   return (

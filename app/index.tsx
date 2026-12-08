@@ -7,7 +7,7 @@ import PlaceCard from "../components/PlaceCard";
 
 
 export default function HomeScreen() {
-  const { places } = usePlaces();
+  const { places, isLoading } = usePlaces();
   const router = useRouter();
   const [search, setSearch] = useState("");
 
@@ -90,10 +90,20 @@ export default function HomeScreen() {
 
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>No places found</Text>
+            <Text style={styles.emptyTitle}>
+              {isLoading
+                ? "Loading places..."
+                : search.trim()
+                  ? "No places found"
+                  : "No saved places yet"}
+            </Text>
 
             <Text style={styles.emptyText}>
-              Try searching for another place or add a new one.
+              {isLoading
+                ? "Please wait while your places are being loaded."
+                : search.trim()
+                  ? "Try searching for another place."
+                  : "Add a new place to start your collection."}
             </Text>
           </View>
         }
