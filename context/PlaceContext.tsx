@@ -82,6 +82,45 @@ const [error, setError] = useState<string | null>(null);
     }
   };
 
+  const refreshPlaces = async () => {
+  if (!userId) return;
+
+  if (syncLock.current) {
+    return;
+  }
+
+  setIsRefreshing(true);
+  setError(null);
+
+  try {
+    await synchronizeAndRefresh();
+
+    const pending = await getPendingOperations(userId);
+
+    if (pending.length === 0) {
+      const fetchedPlaces = await PlaceService.getPlaces();
+
+      await saveLocalPlaces(userId, fetchedPlaces);
+      setPlaces(fetchedPlaces);
+    } else {
+      const latestLocalPlaces = await getLocalPlaces(userId);
+      setPlaces(latestLocalPlaces);
+    }
+  } catch (err) {
+    console.error("Failed to refresh places:", err);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to refresh places. Please try again."
+    );
+
+    throw err;
+  } finally {
+    setIsRefreshing(false);
+  }
+};
+
   // Load local places first, then synchronize pending changes.
   useEffect(() => {
     let isActive = true;
