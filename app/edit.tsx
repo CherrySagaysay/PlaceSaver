@@ -1,17 +1,30 @@
 import {
-  Text,
-  TextInput,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  View,
+  ActivityIndicator,
+  Alert,
   Image,
   Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Picker } from "@react-native-picker/picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import {
+  ArrowLeft,
+  ImagePlus,
+  MapPin,
+  Tag,
+  FileText,
+  Save,
+  X,
+  PencilLine,
+} from "lucide-react-native";
+
 import { CATEGORIES } from "../constants/categories";
 import { usePlaces } from "../context/PlaceContext";
 import * as ImagePicker from "expo-image-picker";
@@ -19,35 +32,46 @@ import * as ImageManipulator from "expo-image-manipulator";
 import { saveImageLocally } from "../services/imageStorage";
 
 export default function EditPlaceScreen() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
   const { places, updatePlace } = usePlaces();
 
-  const place = places.find((item) => item.id === id);
+  const placeId = Array.isArray(id) ? id[0] : id;
+  const place = places.find((item) => item.id === placeId);
 
-  const [name, setName] = useState(place?.name ?? "");
-  const [address, setAddress] = useState(place?.address ?? "");
-  const [category, setCategory] = useState(
-    place?.category ?? CATEGORIES[0],
-  );
-  const [notes, setNotes] = useState(place?.notes ?? "");
-
-  const [image, setImage] = useState<string | undefined>(
-    place?.image,
-  );
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [notes, setNotes] = useState("");
+  const [image, setImage] = useState<string | undefined>();
   const [imageBase64, setImageBase64] = useState<string | undefined>();
+
   const [showImage, setShowImage] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (place) {
+      setName(place.name);
+      setAddress(place.address);
+      setCategory(place.category);
+      setNotes(place.notes ?? "");
+      setImage(place.image);
+      setImageBase64(undefined);
+    }
+  }, [place?.id]);
 
   const pickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
 
-    if (!result.canceled) {
+      if (result.canceled) return;
+
       const asset = result.assets[0];
 
       const optimizedImage = await ImageManipulator.manipulateAsync(
@@ -57,16 +81,19 @@ export default function EditPlaceScreen() {
           compress: 0.6,
           format: ImageManipulator.SaveFormat.JPEG,
           base64: true,
-        },
+        }
       );
 
       setImage(optimizedImage.uri);
 
       if (optimizedImage.base64) {
         setImageBase64(
-          `data:image/jpeg;base64,${optimizedImage.base64}`,
+          `data:image/jpeg;base64,${optimizedImage.base64}`
         );
       }
+    } catch (error) {
+      console.error("Image selection failed:", error);
+      Alert.alert("Error", "Unable to select the photo. Please try again.");
     }
   };
 
@@ -74,26 +101,33 @@ export default function EditPlaceScreen() {
     if (!place) return;
 
     if (!name.trim() || !address.trim()) {
-      alert("Please enter both place name and address.");
+      Alert.alert(
+        "Missing Information",
+        "Please enter both the place name and address."
+      );
       return;
     }
 
-    const savedImage =
-      image && !image.startsWith("http")
-        ? await saveImageLocally(image, imageBase64)
-        : { image, imageBase64 };
-
-    const updatedPlace = {
-      ...place,
-      name: name.trim(),
-      address: address.trim(),
-      category,
-      notes: notes.trim(),
-      image: savedImage.image,
-      imageBase64: savedImage.imageBase64,
-    };
+    if (isSaving) return;
 
     try {
+      setIsSaving(true);
+
+      const savedImage =
+        image && !image.startsWith("http")
+          ? await saveImageLocally(image, imageBase64)
+          : { image, imageBase64 };
+
+      const updatedPlace = {
+        ...place,
+        name: name.trim(),
+        address: address.trim(),
+        category,
+        notes: notes.trim(),
+        image: savedImage.image,
+        imageBase64: savedImage.imageBase64,
+      };
+
       await updatePlace(updatedPlace);
 
       router.replace({
@@ -103,157 +137,228 @@ export default function EditPlaceScreen() {
     } catch (error) {
       console.error("Failed to update place:", error);
 
-      alert(
+      Alert.alert(
+        "Update Failed",
         error instanceof Error
           ? error.message
-          : "Failed to update place. Please try again.",
+          : "Failed to update place. Please try again."
       );
+    } finally {
+      setIsSaving(false);
     }
   };
+
+  if (!place) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.notFoundContainer}>
+          <View style={styles.notFoundIcon}>
+            <MapPin size={30} color="#0D9488" />
+          </View>
+
+          <Text style={styles.notFoundTitle}>Place Not Found</Text>
+
+          <Text style={styles.notFoundText}>
+            This place may have been deleted or is no longer available.
+          </Text>
+
+          <Pressable
+            style={styles.backButton}
+            onPress={() => router.replace("/")}
+          >
+            <ArrowLeft size={18} color="#FFFFFF" />
+            <Text style={styles.backButtonText}>Back to Home</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Edit Place</Text>
+        <Pressable
+          style={styles.backLink}
+          onPress={() => router.replace({
+            pathname: "/details",
+            params: { id: place.id },
+          })}
+        >
+          <ArrowLeft size={19} color="#0D9488" />
+          <Text style={styles.backLinkText}>Back to Details</Text>
+        </Pressable>
 
-        <Text style={styles.subtitle}>
-          Update the information about this place.
-        </Text>
-
-        {place ? (
-          <>
-            <View style={styles.formCard}>
-              <Text style={styles.label}>Place Name</Text>
-
-              <TextInput
-                style={styles.input}
-                value={name}
-                onChangeText={setName}
-                placeholder="Enter place name"
-                placeholderTextColor="#94A3B8"
-              />
-
-              <Text style={styles.label}>Address</Text>
-
-              <TextInput
-                style={styles.input}
-                value={address}
-                onChangeText={setAddress}
-                placeholder="Enter address or location"
-                placeholderTextColor="#94A3B8"
-              />
-
-              <Text style={styles.label}>Category</Text>
-
-              <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={category}
-                  onValueChange={(value) => setCategory(value)}
-                  style={styles.picker}
-                >
-                  {CATEGORIES.map((item) => (
-                    <Picker.Item
-                      key={item}
-                      label={item}
-                      value={item}
-                    />
-                  ))}
-                </Picker>
-              </View>
-
-              <Text style={styles.label}>Photo</Text>
-
-              <Pressable
-                style={styles.photoButton}
-                onPress={pickImage}
-              >
-                <Text style={styles.photoButtonText}>
-                  {image ? "Change Photo" : "Choose Photo"}
-                </Text>
-              </Pressable>
-
-              {image && (
-                <Pressable onPress={() => setShowImage(true)}>
-                  <Image
-                    source={{ uri: image }}
-                    style={styles.previewImage}
-                  />
-
-                  <Text style={styles.previewText}>
-                    Tap the photo to view it
-                  </Text>
-                </Pressable>
-              )}
-
-              <Text style={styles.label}>Notes</Text>
-
-              <TextInput
-                style={[styles.input, styles.notesInput]}
-                value={notes}
-                onChangeText={setNotes}
-                placeholder="Add some notes about this place..."
-                placeholderTextColor="#94A3B8"
-                multiline
-              />
-            </View>
-
-            <Pressable
-              style={styles.saveButton}
-              onPress={handleUpdate}
-            >
-              <Text style={styles.saveButtonText}>
-                Save Changes
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={styles.backButton}
-              onPress={() =>
-                router.replace({
-                  pathname: "/details",
-                  params: { id: String(id) },
-                })
-              }
-            >
-              <Text style={styles.backButtonText}>
-                Back to Details
-              </Text>
-            </Pressable>
-          </>
-        ) : (
-          <View style={styles.notFoundCard}>
-            <Text style={styles.notFoundTitle}>
-              Place not found
-            </Text>
-
-            <Text style={styles.notFoundText}>
-              This place may have been deleted or is no longer
-              available.
-            </Text>
+        <View style={styles.header}>
+          <View style={styles.headerIcon}>
+            <PencilLine size={25} color="#0D9488" />
           </View>
-        )}
+
+          <Text style={styles.title}>Edit Place</Text>
+
+          <Text style={styles.subtitle}>
+            Update the information about your saved place.
+          </Text>
+        </View>
+
+        <View style={styles.formCard}>
+          <Text style={styles.sectionTitle}>Place Information</Text>
+
+          <Text style={styles.label}>Place Name</Text>
+          <View style={styles.inputContainer}>
+            <MapPin size={19} color="#94A3B8" />
+            <TextInput
+              style={styles.input}
+              value={name}
+              onChangeText={setName}
+              placeholder="Enter place name"
+              placeholderTextColor="#94A3B8"
+            />
+          </View>
+
+          <Text style={styles.label}>Address</Text>
+          <View style={styles.inputContainer}>
+            <MapPin size={19} color="#94A3B8" />
+            <TextInput
+              style={styles.input}
+              value={address}
+              onChangeText={setAddress}
+              placeholder="Enter address or location"
+              placeholderTextColor="#94A3B8"
+            />
+          </View>
+
+          <Text style={styles.label}>Category</Text>
+          <View style={styles.pickerContainer}>
+            <Tag size={19} color="#94A3B8" />
+            <View style={styles.pickerWrapper}>
+              <Picker
+                selectedValue={category}
+                onValueChange={(value) => setCategory(value)}
+                style={styles.picker}
+              >
+                {CATEGORIES.map((item) => (
+                  <Picker.Item
+                    key={item}
+                    label={item}
+                    value={item}
+                  />
+                ))}
+              </Picker>
+            </View>
+          </View>
+
+          <View style={styles.sectionDivider} />
+
+          <Text style={styles.sectionTitle}>Place Photo</Text>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.photoButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={pickImage}
+          >
+            <ImagePlus size={20} color="#0D9488" />
+            <Text style={styles.photoButtonText}>
+              {image ? "Change Photo" : "Choose Photo"}
+            </Text>
+          </Pressable>
+
+          {image ? (
+            <Pressable onPress={() => setShowImage(true)}>
+              <Image
+                source={{ uri: image }}
+                style={styles.previewImage}
+              />
+              <Text style={styles.previewText}>
+                Tap the photo to view it
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <ImagePlus size={30} color="#94A3B8" />
+              <Text style={styles.placeholderText}>
+                No photo selected
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.sectionDivider} />
+
+          <Text style={styles.sectionTitle}>Additional Notes</Text>
+
+          <View style={[styles.inputContainer, styles.notesContainer]}>
+            <FileText
+              size={19}
+              color="#94A3B8"
+              style={styles.notesIcon}
+            />
+            <TextInput
+              style={[styles.input, styles.notesInput]}
+              value={notes}
+              onChangeText={setNotes}
+              placeholder="Add some notes about this place..."
+              placeholderTextColor="#94A3B8"
+              multiline
+              textAlignVertical="top"
+            />
+          </View>
+        </View>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.saveButton,
+            (pressed || isSaving) && styles.pressed,
+            isSaving && styles.disabledButton,
+          ]}
+          onPress={handleUpdate}
+          disabled={isSaving}
+        >
+          {isSaving ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <>
+              <Save size={19} color="#FFFFFF" />
+              <Text style={styles.saveButtonText}>Save Changes</Text>
+            </>
+          )}
+        </Pressable>
+
+        <Pressable
+          style={styles.cancelButton}
+          onPress={() => router.replace({
+            pathname: "/details",
+            params: { id: place.id },
+          })}
+          disabled={isSaving}
+        >
+          <Text style={styles.cancelButtonText}>Cancel</Text>
+        </Pressable>
       </ScrollView>
 
       <Modal
         visible={showImage}
         transparent
         animationType="fade"
+        onRequestClose={() => setShowImage(false)}
       >
         <View style={styles.imageModal}>
           <Pressable
             style={styles.closeButton}
             onPress={() => setShowImage(false)}
           >
-            <Text style={styles.closeButtonText}>X</Text>
+            <X size={23} color="#172B4D" />
           </Pressable>
 
           {image && (
             <Image
               source={{ uri: image }}
               style={styles.fullImage}
+              resizeMode="contain"
             />
           )}
         </View>
@@ -265,178 +370,252 @@ export default function EditPlaceScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F4F8FC",
+    backgroundColor: "#F7F9FC",
   },
-
   container: {
     padding: 20,
-    paddingBottom: 30,
+    paddingBottom: 35,
   },
-
+  backLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 22,
+  },
+  backLinkText: {
+    color: "#0D9488",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  header: {
+    marginBottom: 22,
+  },
+  headerIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: "#CCFBF1",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#1E293B",
+    fontSize: 27,
+    fontWeight: "800",
+    color: "#172B4D",
     marginBottom: 6,
   },
-
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: "#64748B",
-    marginBottom: 18,
+    lineHeight: 21,
   },
-
   formCard: {
     width: "100%",
     padding: 18,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#E9EFF3",
   },
-
-  label: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#1E293B",
-    marginBottom: 6,
-  },
-
-  input: {
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    paddingVertical: 12,
-    marginBottom: 16,
+  sectionTitle: {
     fontSize: 16,
-    backgroundColor: "#F8FAFC",
-    color: "#1E293B",
+    fontWeight: "800",
+    color: "#172B4D",
+    marginBottom: 17,
   },
-
-  notesInput: {
-    height: 100,
-    textAlignVertical: "top",
-    marginBottom: 0,
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#334155",
+    marginBottom: 8,
   },
-
-  pickerContainer: {
-    width: "100%",
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    borderRadius: 12,
-    marginBottom: 16,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     backgroundColor: "#F8FAFC",
-    overflow: "hidden",
+    marginBottom: 17,
+    minHeight: 52,
+    gap: 10,
   },
-
+  input: {
+    flex: 1,
+    fontSize: 14,
+    color: "#172B4D",
+    paddingVertical: 12,
+  },
+  pickerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 13,
+    paddingLeft: 13,
+    backgroundColor: "#F8FAFC",
+    marginBottom: 17,
+    gap: 10,
+  },
+  pickerWrapper: {
+    flex: 1,
+  },
   picker: {
     width: "100%",
+    color: "#172B4D",
   },
-
+  sectionDivider: {
+    height: 1,
+    backgroundColor: "#E9EFF3",
+    marginVertical: 20,
+  },
   photoButton: {
-    width: "100%",
-    paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#2563EB",
-    backgroundColor: "#EFF6FF",
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
+    justifyContent: "center",
+    gap: 9,
+    borderWidth: 1,
+    borderColor: "#99F6E4",
+    borderRadius: 13,
+    backgroundColor: "#F0FDFA",
+    paddingVertical: 14,
+    marginBottom: 14,
   },
-
   photoButtonText: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#2563EB",
+    color: "#0D9488",
+    fontSize: 14,
+    fontWeight: "700",
   },
-
   previewImage: {
     width: "100%",
-    height: 200,
-    borderRadius: 12,
-    marginBottom: 5,
+    height: 205,
+    borderRadius: 14,
+    backgroundColor: "#F1F5F9",
   },
-
   previewText: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#64748B",
     textAlign: "center",
-    marginBottom: 16,
+    marginTop: 8,
   },
-
-  saveButton: {
-    width: "100%",
-    paddingVertical: 15,
+  imagePlaceholder: {
+    height: 145,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: "#CBD5E1",
     borderRadius: 14,
-    backgroundColor: "#2563EB",
     alignItems: "center",
-    marginTop: 16,
-    marginBottom: 10,
+    justifyContent: "center",
+    backgroundColor: "#F8FAFC",
+    gap: 9,
   },
-
+  placeholderText: {
+    fontSize: 13,
+    color: "#94A3B8",
+  },
+  notesContainer: {
+    alignItems: "flex-start",
+    minHeight: 115,
+    paddingTop: 12,
+  },
+  notesIcon: {
+    marginTop: 2,
+  },
+  notesInput: {
+    minHeight: 90,
+  },
+  saveButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    backgroundColor: "#0D9488",
+    borderRadius: 14,
+    paddingVertical: 16,
+    marginTop: 20,
+  },
   saveButtonText: {
     color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: 15,
+    fontWeight: "800",
   },
-
-  backButton: {
-    width: "100%",
-    paddingVertical: 15,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    backgroundColor: "#FFFFFF",
+  disabledButton: {
+    opacity: 0.7,
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  cancelButton: {
     alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 15,
+    marginTop: 8,
   },
-
-  backButtonText: {
-    color: "#475569",
-    fontSize: 16,
-    fontWeight: "bold",
+  cancelButtonText: {
+    color: "#64748B",
+    fontSize: 14,
+    fontWeight: "700",
   },
-
-  notFoundCard: {
-    width: "100%",
-    padding: 20,
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+  notFoundContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 28,
   },
-
+  notFoundIcon: {
+    width: 65,
+    height: 65,
+    borderRadius: 20,
+    backgroundColor: "#CCFBF1",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 18,
+  },
   notFoundTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#1E293B",
-    marginBottom: 6,
+    fontSize: 21,
+    fontWeight: "800",
+    color: "#172B4D",
+    marginBottom: 8,
   },
-
   notFoundText: {
     fontSize: 14,
     color: "#64748B",
-    lineHeight: 20,
+    textAlign: "center",
+    lineHeight: 21,
+    marginBottom: 22,
   },
-
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#0D9488",
+    paddingHorizontal: 22,
+    paddingVertical: 13,
+    borderRadius: 12,
+  },
+  backButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
   imageModal: {
     flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.95)",
+    backgroundColor: "rgba(15, 23, 42, 0.96)",
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
   },
-
   fullImage: {
-    width: 350,
-    height: 350,
-    resizeMode: "contain",
+    width: "100%",
+    height: "75%",
   },
-
   closeButton: {
     position: "absolute",
-    top: 50,
-    right: 20,
+    top: 55,
+    right: 22,
     width: 42,
     height: 42,
     borderRadius: 21,
@@ -444,11 +623,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 10,
-  },
-
-  closeButtonText: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#1E293B",
   },
 });
