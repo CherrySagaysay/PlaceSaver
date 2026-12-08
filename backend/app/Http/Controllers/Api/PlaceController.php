@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Place;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Events\PlaceChanged;
 
 class PlaceController extends Controller
 {
@@ -46,11 +47,20 @@ class PlaceController extends Controller
 
         unset($validated['image']);
 
+        $validated['notes'] = $validated['notes'] ?? '';
+
         $place = $request->user()->places()->create($validated);
 
         $place->image_url = $place->image_path
             ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
             : null;
+
+        broadcast(new PlaceChanged(
+            userId: (int) $request->user()->id,
+            action: 'created',
+            placeId: (int) $place->id,
+            place: $place->toArray()
+        ));
 
         return response()->json([
             'message' => 'Place created successfully.',
@@ -105,6 +115,13 @@ class PlaceController extends Controller
             ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
             : null;
 
+        broadcast(new PlaceChanged(
+            userId: (int) $request->user()->id,
+            action: 'updated',
+            placeId: (int) $place->id,
+            place: $place->toArray()
+        ));
+
         return response()->json([
             'message' => 'Place updated successfully.',
             'place' => $place,
@@ -122,6 +139,12 @@ class PlaceController extends Controller
         }
 
         $place->delete();
+
+        broadcast(new PlaceChanged(
+            userId: (int) $request->user()->id,
+            action: 'deleted',
+            placeId: (int) $place->id
+        ));
 
         return response()->json([
             'message' => 'Place deleted successfully.',

@@ -158,10 +158,31 @@ export async function getPlaces(): Promise<Place[]> {
 export async function createPlace(
     place: Omit<Place, "id">
 ): Promise<Place> {
-    if (Platform.OS === "android") {
+    // Android: upload the image only when an image is available.
+    if (
+        Platform.OS === "android" &&
+        place.image &&
+        !place.image.startsWith("http")
+    ) {
         return uploadAndroidPlace(place);
     }
 
+    // Android: create a place without an image.
+    if (Platform.OS === "android") {
+        const data: PlaceResponse = await apiRequest("/places", {
+            method: "POST",
+            body: JSON.stringify({
+                name: place.name,
+                address: place.address,
+                category: place.category,
+                notes: place.notes,
+            }),
+        });
+
+        return mapApiPlace(data.place);
+    }
+
+    // Web: use multipart FormData.
     const formData = new FormData();
 
     appendPlaceFields(formData, place);

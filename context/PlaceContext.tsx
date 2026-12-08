@@ -20,6 +20,7 @@ import {
 } from "../services/syncStorage";
 import { syncPendingOperations } from "../services/syncService";
 import * as Network from "expo-network";
+import { createReverbConnection } from "../services/reverb";
 
 type PlaceContextType = {
   places: Place[];
@@ -161,6 +162,65 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       subscription.remove();
     };
   }, [userId, isAuthenticated]);
+
+  // Listen for real-time place changes through Laravel Reverb.
+  useEffect(() => {
+    if (!userId || !isAuthenticated || authLoading) return;
+
+    let isActive = true;
+    let echo: Awaited<ReturnType<typeof createReverbConnection>> | null = null;
+
+    const connectToReverb = async () => {
+      try {
+        echo = await createReverbConnection();
+
+        if (!isActive) {
+          echo.disconnect();
+          return;
+        }
+
+        echo.private(`users.${userId}.places`)
+          .listen(".place.changed", async (event: {
+            action: string;
+            placeId: number;
+            place: Record<string, unknown> | null;
+          }) => {
+            console.log("Real-time place event:", event.action, event.placeId);
+
+            try {
+              const pending = await getPendingOperations(userId);
+
+              // Do not overwrite local changes waiting to sync.
+              if (pending.length > 0 || !isActive) return;
+
+              const fetchedPlaces = await PlaceService.getPlaces();
+
+              if (isActive) {
+                await saveLocalPlaces(userId, fetchedPlaces);
+                setPlaces(fetchedPlaces);
+              }
+            } catch (error) {
+              console.error("Failed to refresh places after Reverb event:", error);
+            }
+          });
+
+        console.log("Connected to PlaceSaver Reverb channel.");
+      } catch (error) {
+        console.error("Reverb connection failed:", error);
+      }
+    };
+
+    connectToReverb();
+
+    return () => {
+      isActive = false;
+
+      if (echo) {
+        echo.leave(`users.${userId}.places`);
+        echo.disconnect();
+      }
+    };
+  }, [userId, isAuthenticated, authLoading]);
 
   // Create a place locally and queue it for synchronization.
   const addPlace = async (place: Place): Promise<Place> => {
