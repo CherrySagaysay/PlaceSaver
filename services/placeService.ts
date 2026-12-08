@@ -175,7 +175,6 @@ export async function createPlace(
     return mapApiPlace(data.place);
 }
 
-
 export async function updatePlace(
     id: string,
     place: Partial<Place>
@@ -224,7 +223,12 @@ export async function updatePlace(
     if (Platform.OS === "android") {
         const data: PlaceResponse = await apiRequest(`/places/${id}`, {
             method: "PUT",
-            body: JSON.stringify(place),
+            body: JSON.stringify({
+                name: place.name,
+                address: place.address,
+                category: place.category,
+                notes: place.notes,
+            }),
         });
 
         return mapApiPlace(data.place);
