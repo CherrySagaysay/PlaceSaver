@@ -159,3 +159,45 @@ Before installing and running PlaceSaver, ensure that the following tools and so
 - An Android device or emulator for testing
 - A stable network connection for communication between the mobile application and Laravel backend
 
+
+## Laravel Backend Installation
+
+Follow these steps to set up the PlaceSaver Laravel backend.
+
+### 1. Open the Project Folder
+
+Open a terminal and navigate to the PlaceSaver project directory.
+
+### 2. Navigate to the Backend Folder
+
+```bash
+cd backend
+```
+
+### 3. Install PHP Dependencies
+
+```bash
+composer install
+```
+
+### 4. Create the Environment File
+
+```bash
+cp .env.example .env
+```
+
+On Windows, you can also copy `.env.example` and rename the copy to `.env`.
+
+### 5. Generate the Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 6. Install Frontend Dependencies
+
+```bash
+npm install
+```
+
+The Laravel backend is now prepared for environment and database configuration.
