@@ -38,3 +38,131 @@ Content-Type: application/json
 ```
 
 Endpoints that require authentication must receive a valid access token.
+
+
+## 4. Authentication Endpoints
+
+### 4.1 Register
+
+Creates a new PlaceSaver user account.
+
+- **Method:** POST
+- **Endpoint:** `/register`
+- **Authentication:** Not required
+
+**Request Body:**
+
+```json
+{
+    "name": "Juan Dela Cruz",
+    "email": "juan@example.com",
+    "password": "Password12345",
+    "password_confirmation": "Password12345"
+}
+```
+
+**Validation Rules:**
+
+- `name`: Required, string, maximum of 255 characters.
+- `email`: Required, valid email, maximum of 255 characters, and must be unique.
+- `password`: Required, string, minimum of 12 characters, and must match `password_confirmation`.
+
+**Successful Response (201):**
+
+```json
+{
+    "message": "Registration successful.",
+    "user": {
+        "id": 1,
+        "name": "Juan Dela Cruz",
+        "email": "juan@example.com"
+    },
+    "token": "YOUR_ACCESS_TOKEN"
+}
+```
+
+### 4.2 Login
+
+Authenticates an existing user and generates an API token.
+
+- **Method:** POST
+- **Endpoint:** `/login`
+- **Authentication:** Not required
+
+**Request Body:**
+
+```json
+{
+    "email": "juan@example.com",
+    "password": "Password12345"
+}
+```
+
+**Successful Response (200):**
+
+```json
+{
+    "message": "Login successful.",
+    "user": {
+        "id": 1,
+        "name": "Juan Dela Cruz",
+        "email": "juan@example.com"
+    },
+    "token": "YOUR_ACCESS_TOKEN"
+}
+```
+
+**Invalid Credentials Response (422):**
+
+```json
+{
+    "message": "The provided credentials are incorrect.",
+    "errors": {
+        "email": [
+            "The provided credentials are incorrect."
+        ]
+    }
+}
+```
+
+### 4.3 Logout
+
+Logs out the authenticated user by deleting the current access token.
+
+- **Method:** POST
+- **Endpoint:** `/logout`
+- **Authentication:** Required
+
+**Headers:**
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+**Successful Response:**
+
+```json
+{
+    "message": "Logout successful."
+}
+```
+
+### 4.4 Get Authenticated User
+
+Returns the currently authenticated user's information.
+
+- **Method:** GET
+- **Endpoint:** `/user`
+- **Authentication:** Required
+
+**Headers:**
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+**Response:**
+
+Returns the authenticated user's information as a JSON object.
