@@ -23,6 +23,8 @@ export default function RegisterScreen() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -69,11 +71,12 @@ export default function RegisterScreen() {
         <SafeAreaView style={styles.safeArea}>
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
                 <ScrollView
                     contentContainerStyle={styles.container}
                     keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
                 >
                     <View style={styles.header}>
                         <View style={styles.logo}>
@@ -83,12 +86,18 @@ export default function RegisterScreen() {
                         <Text style={styles.title}>PlaceSaver</Text>
 
                         <Text style={styles.subtitle}>
-                            Create an account and start saving your favorite places.
+                            Start saving your favorite places.
                         </Text>
                     </View>
 
                     <View style={styles.card}>
-                        <Text style={styles.formTitle}>Create your account</Text>
+                        <Text style={styles.formTitle}>
+                            Create an account
+                        </Text>
+
+                        <Text style={styles.formSubtitle}>
+                            Join PlaceSaver and keep your favorite places organized.
+                        </Text>
 
                         <Text style={styles.label}>Full Name</Text>
 
@@ -99,6 +108,8 @@ export default function RegisterScreen() {
                             value={name}
                             onChangeText={setName}
                             autoCapitalize="words"
+                            autoCorrect={false}
+                            autoComplete="name"
                         />
 
                         <Text style={styles.label}>Email Address</Text>
@@ -112,32 +123,73 @@ export default function RegisterScreen() {
                             keyboardType="email-address"
                             autoCapitalize="none"
                             autoCorrect={false}
+                            autoComplete="email"
                         />
 
                         <Text style={styles.label}>Password</Text>
 
-                        <TextInput
-                            style={styles.input}
-                            placeholder="At least 8 characters"
-                            placeholderTextColor="#94A3B8"
-                            value={password}
-                            onChangeText={setPassword}
-                            secureTextEntry
-                        />
+                        <View style={styles.passwordContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="At least 12 characters"
+                                placeholderTextColor="#94A3B8"
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry={!showPassword}
+                                autoComplete="new-password"
+                            />
+
+                            <Pressable
+                                onPress={() => setShowPassword(!showPassword)}
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                    showPassword ? "Hide password" : "Show password"
+                                }
+                            >
+                                <Text style={styles.showPassword}>
+                                    {showPassword ? "Hide" : "Show"}
+                                </Text>
+                            </Pressable>
+                        </View>
+
+                        <Text style={styles.passwordHint}>
+                            Use at least 12 characters for your password.
+                        </Text>
 
                         <Text style={styles.label}>Confirm Password</Text>
 
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Re-enter your password"
-                            placeholderTextColor="#94A3B8"
-                            value={confirmPassword}
-                            onChangeText={setConfirmPassword}
-                            secureTextEntry
-                        />
+                        <View style={styles.passwordContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="Re-enter your password"
+                                placeholderTextColor="#94A3B8"
+                                value={confirmPassword}
+                                onChangeText={setConfirmPassword}
+                                secureTextEntry={!showConfirmPassword}
+                                autoComplete="new-password"
+                            />
+
+                            <Pressable
+                                onPress={() =>
+                                    setShowConfirmPassword(!showConfirmPassword)
+                                }
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                    showConfirmPassword
+                                        ? "Hide confirm password"
+                                        : "Show confirm password"
+                                }
+                            >
+                                <Text style={styles.showPassword}>
+                                    {showConfirmPassword ? "Hide" : "Show"}
+                                </Text>
+                            </Pressable>
+                        </View>
 
                         {error ? (
-                            <Text style={styles.errorText}>{error}</Text>
+                            <View style={styles.errorContainer}>
+                                <Text style={styles.errorText}>{error}</Text>
+                            </View>
                         ) : null}
 
                         <Pressable
@@ -162,8 +214,10 @@ export default function RegisterScreen() {
                                 Already have an account?
                             </Text>
 
-                            <Pressable onPress={() => router.replace("/login")}>
-                                <Text style={styles.loginLink}> Login</Text>
+                            <Pressable
+                                onPress={() => router.replace("/login")}
+                            >
+                                <Text style={styles.loginLink}> Sign In</Text>
                             </Pressable>
                         </View>
                     </View>
@@ -180,123 +234,181 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: "#F4F8FC",
+        backgroundColor: "#F3F6FC",
     },
 
     container: {
         flexGrow: 1,
         justifyContent: "center",
-        padding: 24,
+        paddingHorizontal: 24,
+        paddingVertical: 30,
     },
 
     header: {
         alignItems: "center",
-        marginBottom: 25,
+        marginBottom: 28,
     },
 
     logo: {
-        width: 65,
-        height: 65,
+        width: 68,
+        height: 68,
         borderRadius: 20,
         backgroundColor: "#2563EB",
         justifyContent: "center",
         alignItems: "center",
-        marginBottom: 12,
+        marginBottom: 14,
+        shadowColor: "#2563EB",
+        shadowOffset: { width: 0, height: 5 },
+        shadowOpacity: 0.20,
+        shadowRadius: 10,
+        elevation: 5,
     },
 
     logoText: {
-        fontSize: 34,
-        fontWeight: "bold",
+        fontSize: 36,
+        fontWeight: "800",
         color: "#FFFFFF",
     },
 
     title: {
-        fontSize: 30,
-        fontWeight: "bold",
+        fontSize: 29,
+        fontWeight: "800",
         color: "#1E293B",
+        letterSpacing: -0.7,
     },
 
     subtitle: {
         fontSize: 14,
         color: "#64748B",
         textAlign: "center",
-        marginTop: 8,
-        lineHeight: 21,
+        marginTop: 7,
     },
 
     card: {
         backgroundColor: "#FFFFFF",
-        padding: 22,
-        borderRadius: 18,
+        padding: 24,
+        borderRadius: 22,
         borderWidth: 1,
-        borderColor: "#E2E8F0",
+        borderColor: "#E8EDF5",
+        shadowColor: "#0F172A",
+        shadowOffset: { width: 0, height: 5 },
+        shadowOpacity: 0.05,
+        shadowRadius: 15,
+        elevation: 3,
     },
 
     formTitle: {
-        fontSize: 21,
-        fontWeight: "bold",
+        fontSize: 23,
+        fontWeight: "800",
         color: "#1E293B",
-        marginBottom: 20,
+    },
+
+    formSubtitle: {
+        fontSize: 13,
+        color: "#64748B",
+        marginTop: 6,
+        marginBottom: 24,
+        lineHeight: 19,
     },
 
     label: {
         fontSize: 14,
-        fontWeight: "600",
+        fontWeight: "700",
         color: "#334155",
-        marginBottom: 8,
+        marginBottom: 9,
     },
 
     input: {
-        height: 50,
+        height: 54,
         borderWidth: 1,
-        borderColor: "#CBD5E1",
-        borderRadius: 12,
-        paddingHorizontal: 14,
+        borderColor: "#DCE3ED",
+        borderRadius: 13,
+        paddingHorizontal: 15,
         fontSize: 15,
         color: "#1E293B",
-        backgroundColor: "#FFFFFF",
-        marginBottom: 16,
+        backgroundColor: "#FAFBFE",
+        marginBottom: 19,
+    },
+
+    passwordContainer: {
+        height: 54,
+        flexDirection: "row",
+        alignItems: "center",
+        borderWidth: 1,
+        borderColor: "#DCE3ED",
+        borderRadius: 13,
+        paddingHorizontal: 15,
+        backgroundColor: "#FAFBFE",
+    },
+
+    passwordInput: {
+        flex: 1,
+        height: "100%",
+        fontSize: 15,
+        color: "#1E293B",
+    },
+
+    showPassword: {
+        fontSize: 13,
+        fontWeight: "700",
+        color: "#2563EB",
+        paddingLeft: 10,
+    },
+
+    passwordHint: {
+        fontSize: 11,
+        color: "#94A3B8",
+        marginTop: 7,
+        marginBottom: 19,
+    },
+
+    errorContainer: {
+        backgroundColor: "#FEF2F2",
+        borderRadius: 10,
+        padding: 12,
+        marginBottom: 15,
     },
 
     errorText: {
         color: "#DC2626",
         fontSize: 13,
-        marginBottom: 14,
+        lineHeight: 19,
     },
 
     registerButton: {
-        height: 52,
-        borderRadius: 12,
+        height: 54,
+        borderRadius: 13,
         backgroundColor: "#2563EB",
         justifyContent: "center",
         alignItems: "center",
-        marginTop: 4,
+        marginTop: 5,
     },
 
     disabledButton: {
-        opacity: 0.7,
+        opacity: 0.65,
     },
 
     registerButtonText: {
         color: "#FFFFFF",
         fontSize: 16,
-        fontWeight: "bold",
+        fontWeight: "800",
     },
 
     loginContainer: {
         flexDirection: "row",
         justifyContent: "center",
-        marginTop: 22,
+        flexWrap: "wrap",
+        marginTop: 25,
     },
 
     loginText: {
-        fontSize: 14,
+        fontSize: 13,
         color: "#64748B",
     },
 
     loginLink: {
-        fontSize: 14,
-        fontWeight: "bold",
+        fontSize: 13,
+        fontWeight: "800",
         color: "#2563EB",
     },
 
@@ -304,6 +416,6 @@ const styles = StyleSheet.create({
         textAlign: "center",
         fontSize: 12,
         color: "#94A3B8",
-        marginTop: 24,
+        marginTop: 27,
     },
 });
