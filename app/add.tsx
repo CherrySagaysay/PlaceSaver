@@ -46,6 +46,7 @@ export default function AddPlaceScreen() {
     const [showImage, setShowImage] = useState(false);
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isPickingImage, setIsPickingImage] = useState(false);
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
