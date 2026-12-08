@@ -166,3 +166,45 @@ Accept: application/json
 **Response:**
 
 Returns the authenticated user's information as a JSON object.
+
+
+## 5. Retrieve All Places
+
+Retrieves all places belonging to the currently authenticated user.
+
+- **Method:** GET
+- **Endpoint:** `/places`
+- **Authentication:** Required
+
+### Request Headers
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Accept: application/json
+```
+
+### Successful Response (200)
+
+```json
+{
+    "message": "Places retrieved successfully.",
+    "places": [
+        {
+            "id": 1,
+            "name": "Mountain View",
+            "address": "Cebu City",
+            "category": "Nature",
+            "notes": "Beautiful place to visit.",
+            "image_path": "places/example.jpg",
+            "image_url": "http://YOUR_SERVER_IP:8000/storage/places/example.jpg"
+        }
+    ]
+}
+```
+
+### Description
+
+- Returns only places owned by the authenticated user.
+- Places are ordered from newest to oldest.
+- The `image_url` contains the accessible image URL when an image exists; otherwise, it is `null`.
+- If the user has no saved places, the `places` array will be empty.
