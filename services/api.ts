@@ -1,4 +1,3 @@
-
 import { Platform } from "react-native";
 import { getToken } from "./tokenStorage";
 
@@ -7,6 +6,16 @@ export const API_URL = Platform.select({
     ios: "http://127.0.0.1:8000/api",
     default: "http://127.0.0.1:8000/api",
 });
+
+export class ApiError extends Error {
+    status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
 
 export async function apiRequest(
     endpoint: string,
@@ -45,7 +54,10 @@ export async function apiRequest(
     }
 
     if (!response.ok) {
-        throw new Error(data.message || "Something went wrong.");
+        throw new ApiError(
+            data.message || "Something went wrong.",
+            response.status
+        );
     }
 
     return data;

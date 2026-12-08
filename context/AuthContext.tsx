@@ -7,14 +7,16 @@ import {
 } from "react";
 
 import { getToken, removeToken } from "../services/tokenStorage";
-import { apiRequest } from "../services/api";
+import { apiRequest, ApiError } from "../services/api";
 import * as AuthService from "../services/authService";
+import {
+    saveUser,
+    getSavedUser,
+    clearSavedUser,
+    StoredUser,
+} from "../services/userStorage";
 
-type User = {
-    id: number;
-    name: string;
-    email: string;
-};
+type User = StoredUser;
 
 type AuthContextType = {
     user: User | null;
@@ -41,13 +43,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
                 const token = await getToken();
 
-                if (token) {
+                if (!token) {
+                    setUser(null);
+                    return;
+                }
+
+                try {
                     const data = await apiRequest("/user");
-                    setUser(data);
+                    const currentUser = data as User;
+
+                    setUser(currentUser);
+                    await saveUser(currentUser);
+                } catch (error) {
+                    if (error instanceof ApiError && error.status === 401) {
+                        await removeToken();
+                        await clearSavedUser();
+                        setUser(null);
+                        return;
+                    }
+
+                    // Network/server error: try the locally saved user.
+                    const savedUser = await getSavedUser();
+
+                    if (savedUser) {
+                        setUser(savedUser);
+                    } else {
+                        setUser(null);
+                    }
                 }
             } catch (error) {
                 console.error("Authentication check failed:", error);
-                await removeToken();
                 setUser(null);
             } finally {
                 setIsLoading(false);
@@ -59,6 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const login = async (email: string, password: string) => {
         const data = await AuthService.login(email, password);
+
+        await saveUser(data.user);
         setUser(data.user);
     };
 
@@ -75,12 +102,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             password_confirmation
         );
 
+        await saveUser(data.user);
         setUser(data.user);
     };
 
     const logout = async () => {
-        await AuthService.logout();
-        setUser(null);
+        try {
+            await AuthService.logout();
+        } finally {
+            await removeToken();
+            await clearSavedUser();
+            setUser(null);
+        }
     };
 
     return (

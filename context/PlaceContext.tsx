@@ -3,12 +3,23 @@ import {
   useContext,
   useState,
   useEffect,
+  useRef,
   ReactNode,
 } from "react";
 
 import { Place } from "../types/place";
 import { useAuth } from "./AuthContext";
 import * as PlaceService from "../services/placeService";
+import {
+  getLocalPlaces,
+  saveLocalPlaces,
+} from "../services/placeStorage";
+import {
+  addPendingOperation,
+  getPendingOperations,
+} from "../services/syncStorage";
+import { syncPendingOperations } from "../services/syncService";
+import * as Network from "expo-network";
 
 type PlaceContextType = {
   places: Place[];
@@ -26,14 +37,53 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
   const [places, setPlaces] = useState<Place[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch places whenever the authenticated user changes.
+  const userId = user ? String(user.id) : null;
+  const syncLock = useRef(false);
+
+  // Save the latest places to local storage.
+  const updateLocalPlaces = async (updatedPlaces: Place[]) => {
+    if (!userId) return;
+
+    setPlaces(updatedPlaces);
+    await saveLocalPlaces(userId, updatedPlaces);
+  };
+
+  const synchronizeAndRefresh = async () => {
+    if (!userId || syncLock.current) return;
+
+    syncLock.current = true;
+
+    try {
+      await syncPendingOperations(userId);
+
+      // Reload local data after sync, including permanent Laravel IDs.
+      const latestLocalPlaces = await getLocalPlaces(userId);
+      setPlaces(latestLocalPlaces);
+
+      const pending = await getPendingOperations(userId);
+
+      // Refresh from Laravel only when all pending operations are complete.
+      if (pending.length === 0) {
+        const fetchedPlaces = await PlaceService.getPlaces();
+
+        await saveLocalPlaces(userId, fetchedPlaces);
+        setPlaces(fetchedPlaces);
+      }
+    } catch (error) {
+      console.error("Failed to synchronize and refresh places:", error);
+    } finally {
+      syncLock.current = false;
+    }
+  };
+
+  // Load local places first, then synchronize pending changes.
   useEffect(() => {
     let isActive = true;
 
     const loadPlaces = async () => {
       if (authLoading) return;
 
-      if (!isAuthenticated || !user) {
+      if (!isAuthenticated || !userId) {
         setPlaces([]);
         setIsLoading(false);
         return;
@@ -42,10 +92,31 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
 
       try {
-        const fetchedPlaces = await PlaceService.getPlaces();
+        const localPlaces = await getLocalPlaces(userId);
 
         if (isActive) {
-          setPlaces(fetchedPlaces);
+          setPlaces(localPlaces);
+        }
+
+        // Process pending operations before fetching server records.
+        await syncPendingOperations(userId);
+
+        const pending = await getPendingOperations(userId);
+
+        // Only refresh from Laravel if there are no pending changes.
+        if (pending.length === 0) {
+          const fetchedPlaces = await PlaceService.getPlaces();
+
+          if (isActive) {
+            setPlaces(fetchedPlaces);
+            await saveLocalPlaces(userId, fetchedPlaces);
+          }
+        } else {
+          const latestLocalPlaces = await getLocalPlaces(userId);
+
+          if (isActive) {
+            setPlaces(latestLocalPlaces);
+          }
         }
       } catch (error) {
         console.error("Failed to load places:", error);
@@ -61,42 +132,123 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
     return () => {
       isActive = false;
     };
-  }, [user?.id, isAuthenticated, authLoading]);
+  }, [userId, isAuthenticated, authLoading]);
 
-  // Create a new place through Laravel.
+  // Monitor internet connection and synchronize pending changes.
+  useEffect(() => {
+    if (!userId || !isAuthenticated) return;
+
+    let isActive = true;
+
+    const synchronize = async () => {
+      await synchronizeAndRefresh();
+    };
+
+    const subscription = Network.addNetworkStateListener((state) => {
+      if (
+        state.isConnected &&
+        state.isInternetReachable !== false
+      ) {
+        synchronize();
+      }
+    });
+
+    // Also check connection when the listener is first mounted.
+    synchronize();
+
+    return () => {
+      isActive = false;
+      subscription.remove();
+    };
+  }, [userId, isAuthenticated]);
+
+  // Create a place locally and queue it for synchronization.
   const addPlace = async (place: Place): Promise<Place> => {
-    const newPlace = await PlaceService.createPlace(place);
+    if (!userId) {
+      throw new Error("Please log in before adding a place.");
+    }
 
-    setPlaces((currentPlaces) => [...currentPlaces, newPlace]);
+    const temporaryPlace: Place = {
+      ...place,
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
 
-    return newPlace;
+    const updatedPlaces = [...places, temporaryPlace];
+
+    await updateLocalPlaces(updatedPlaces);
+
+    await addPendingOperation(userId, {
+      id: `create-${temporaryPlace.id}`,
+      type: "create",
+      placeId: temporaryPlace.id,
+      data: {
+        name: temporaryPlace.name,
+        address: temporaryPlace.address,
+        category: temporaryPlace.category,
+        notes: temporaryPlace.notes,
+        image: temporaryPlace.image,
+        imageBase64: temporaryPlace.imageBase64,
+      },
+    });
+
+    // Try immediately if internet is available.
+    void synchronizeAndRefresh();
+
+    return temporaryPlace;
   };
 
-  // Update an existing place through Laravel.
+  // Update a place locally and queue the change.
   const updatePlace = async (
     updatedPlace: Place
   ): Promise<Place> => {
-    const savedPlace = await PlaceService.updatePlace(
-      updatedPlace.id,
-      updatedPlace
+    if (!userId) {
+      throw new Error("Please log in before updating a place.");
+    }
+
+    const updatedPlaces = places.map((place) =>
+      place.id === updatedPlace.id ? updatedPlace : place
     );
 
-    setPlaces((currentPlaces) =>
-      currentPlaces.map((place) =>
-        place.id === savedPlace.id ? savedPlace : place
-      )
-    );
+    await updateLocalPlaces(updatedPlaces);
 
-    return savedPlace;
+    await addPendingOperation(userId, {
+      id: `update-${updatedPlace.id}-${Date.now()}`,
+      type: "update",
+      placeId: updatedPlace.id,
+      data: {
+        name: updatedPlace.name,
+        address: updatedPlace.address,
+        category: updatedPlace.category,
+        notes: updatedPlace.notes,
+        image: updatedPlace.image,
+        imageBase64: updatedPlace.imageBase64,
+      },
+    });
+
+    void synchronizeAndRefresh();
+
+    return updatedPlace;
   };
 
-  // Delete a place through Laravel.
+  // Delete a place locally and queue the deletion.
   const deletePlace = async (id: string): Promise<void> => {
-    await PlaceService.deletePlace(id);
+    if (!userId) {
+      throw new Error("Please log in before deleting a place.");
+    }
 
-    setPlaces((currentPlaces) =>
-      currentPlaces.filter((place) => place.id !== id)
+    const updatedPlaces = places.filter(
+      (place) => place.id !== id
     );
+
+    await updateLocalPlaces(updatedPlaces);
+
+    await addPendingOperation(userId, {
+      id: `delete-${id}-${Date.now()}`,
+      type: "delete",
+      placeId: id,
+    });
+
+    void synchronizeAndRefresh();
   };
 
   return (
