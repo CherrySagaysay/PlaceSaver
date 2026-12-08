@@ -317,3 +317,55 @@ Install Expo Go on an Android device to run and test the mobile application.
 ### 5. Prepare the Development Environment
 
 Make sure the computer and Android device are connected to the same local network when testing through a LAN connection.
+
+
+## Running the Application
+
+Follow these steps to run the PlaceSaver backend and mobile application.
+
+### 1. Start the Laravel Backend
+
+Open a terminal inside the `backend` folder and run:
+
+```bash
+php artisan serve --host=0.0.0.0
+```
+
+### 2. Start Laravel Reverb
+
+Open another terminal inside the `backend` folder and run:
+
+```bash
+php artisan reverb:start
+```
+
+### 3. Start the Expo Mobile Application
+
+Open a terminal in the main PlaceSaver project directory and run:
+
+```bash
+npx expo start --clear
+```
+
+### 4. Connect the Mobile Application
+
+- Open Expo Go on your Android device.
+- Scan the QR code displayed in the terminal.
+- Ensure that the mobile device and development computer are connected to the same network.
+
+## Troubleshooting
+
+| Problem | Possible Solution |
+|---|---|
+| Database connection failed | Check MySQL status and database credentials in `.env`. |
+| API connection failed | Verify the Laravel server is running and check the configured API IP address. |
+| Expo application cannot connect | Ensure both devices are on the same Wi-Fi network. |
+| Missing dependencies | Run `npm install` in the appropriate project directory. |
+| Storage images are unavailable | Run `php artisan storage:link` inside the backend folder. |
+| Laravel configuration issues | Run `php artisan config:clear`. |
+
+## Important Notes
+
+- The Laravel backend must be running before using backend-dependent mobile features.
+- Use the computer's local IP address when connecting an Android device to the backend over LAN.
+- Do not use `127.0.0.1` as the API host on a physical Android device because it refers to the device itself.
