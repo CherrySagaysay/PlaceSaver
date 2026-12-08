@@ -1,4 +1,3 @@
-
 import {
   Text,
   TextInput,
@@ -17,6 +16,7 @@ import { CATEGORIES } from "../constants/categories";
 import { usePlaces } from "../context/PlaceContext";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
+import { saveImageLocally } from "../services/imageStorage";
 
 export default function EditPlaceScreen() {
   const { id } = useLocalSearchParams();
@@ -78,14 +78,19 @@ export default function EditPlaceScreen() {
       return;
     }
 
+    const savedImage =
+      image && !image.startsWith("http")
+        ? await saveImageLocally(image, imageBase64)
+        : { image, imageBase64 };
+
     const updatedPlace = {
       ...place,
       name: name.trim(),
       address: address.trim(),
       category,
       notes: notes.trim(),
-      image,
-      imageBase64,
+      image: savedImage.image,
+      imageBase64: savedImage.imageBase64,
     };
 
     try {

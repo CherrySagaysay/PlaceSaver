@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { usePlaces } from "../context/PlaceContext";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
+import { saveImageLocally } from "../services/imageStorage";
 
 export default function AddPlaceScreen() {
     const router = useRouter();
@@ -64,14 +65,18 @@ export default function AddPlaceScreen() {
             return;
         }
 
+        const savedImage = image
+            ? await saveImageLocally(image, imageBase64)
+            : undefined;
+
         const newPlace = {
             id: Date.now().toString(),
             name: name.trim(),
             address: address.trim(),
             category,
             notes: notes.trim(),
-            image,
-            imageBase64,
+            image: savedImage?.image,
+            imageBase64: savedImage?.imageBase64,
         };
 
         try {
