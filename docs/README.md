@@ -279,3 +279,41 @@ This creates a symbolic link that allows publicly accessible uploaded files to b
 
 The database and storage are now prepared for the backend application.
 
+
+## React Native Expo Installation and Configuration
+
+Follow these steps to prepare the PlaceSaver mobile application.
+
+### 1. Return to the Project Root
+
+Open a new terminal or return to the main PlaceSaver project directory, not the `backend` folder.
+
+### 2. Install Mobile Dependencies
+
+```bash
+npm install
+```
+
+This installs the packages listed in the mobile application's `package.json`.
+
+### 3. Configure the API Connection
+
+The mobile application must connect to the Laravel backend using its API base URL.
+
+For an Android device connected to the same Wi-Fi network, use the computer's local IP address instead of `127.0.0.1`.
+
+Example:
+
+```text
+http://YOUR_SERVER_IP:8000/api
+```
+
+Replace `YOUR_SERVER_IP` with the computer's actual local IP address.
+
+### 4. Install Expo Go
+
+Install Expo Go on an Android device to run and test the mobile application.
+
+### 5. Prepare the Development Environment
+
+Make sure the computer and Android device are connected to the same local network when testing through a LAN connection.
