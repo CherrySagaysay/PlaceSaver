@@ -25,6 +25,9 @@ import { createReverbConnection } from "../services/reverb";
 type PlaceContextType = {
   places: Place[];
   isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
+  refreshPlaces: () => Promise<void>;
   addPlace: (place: Place) => Promise<Place>;
   updatePlace: (updatedPlace: Place) => Promise<Place>;
   deletePlace: (id: string) => Promise<void>;
