@@ -1,11 +1,7 @@
 import { Platform } from "react-native";
 import { getToken } from "./tokenStorage";
 
-export const API_URL = Platform.select({
-    android: "http://192.168.254.190:8000/api",
-    ios: "http://127.0.0.1:8000/api",
-    default: "http://127.0.0.1:8000/api",
-});
+export const API_URL = "http://192.168.254.190:8000/api";
 
 export class ApiError extends Error {
     status: number;
@@ -17,15 +13,11 @@ export class ApiError extends Error {
     }
 }
 
-export async function apiRequest(
-    endpoint: string,
-    options: RequestInit = {}
-) {
+export async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const token = await getToken();
 
     const isFormData =
-        typeof FormData !== "undefined" &&
-        options.body instanceof FormData;
+        typeof FormData !== "undefined" && options.body instanceof FormData;
 
     const headers: Record<string, string> = {
         Accept: "application/json",
@@ -56,7 +48,7 @@ export async function apiRequest(
     if (!response.ok) {
         throw new ApiError(
             data.message || "Something went wrong.",
-            response.status
+            response.status,
         );
     }
 
