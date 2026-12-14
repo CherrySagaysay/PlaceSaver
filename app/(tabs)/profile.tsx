@@ -7,45 +7,39 @@ import {
   Pressable,
   Alert,
   ScrollView,
+  Modal,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "expo-router";
+import { LogOut, X, ShieldCheck } from "lucide-react-native";
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    Alert.alert(
-      "Log Out",
-      "Are you sure you want to log out of your account?",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Log Out",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              setIsLoggingOut(true);
-              await logout();
-              router.replace("/login");
-            } catch (error) {
-              Alert.alert(
-                "Logout Failed",
-                "Unable to log out. Please try again."
-              );
-            } finally {
-              setIsLoggingOut(false);
-            }
-          },
-        },
-      ]
-    );
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const performLogout = async () => {
+    if (isLoggingOut) return;
+
+    try {
+      setIsLoggingOut(true);
+      await logout();
+      setShowLogoutModal(false);
+      router.replace("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+
+      Alert.alert(
+        "Logout Failed",
+        "Unable to log out. Please try again."
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const initial = user?.name?.charAt(0)?.toUpperCase() || "U";
@@ -181,7 +175,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Logout */}
+        {/* Logout Button */}
         <View style={styles.logoutSection}>
           <Pressable
             style={({ pressed }) => [
@@ -189,13 +183,11 @@ export default function ProfileScreen() {
               pressed && styles.pressed,
               isLoggingOut && styles.disabledButton,
             ]}
-            onPress={handleLogout}
+            onPress={() => setShowLogoutModal(true)}
             disabled={isLoggingOut}
           >
-            <Text style={styles.logoutIcon}>↪</Text>
-            <Text style={styles.logoutText}>
-              {isLoggingOut ? "Logging out..." : "Log Out"}
-            </Text>
+            <LogOut size={19} color="#DC2626" />
+            <Text style={styles.logoutText}>Log Out</Text>
           </Pressable>
         </View>
 
@@ -203,6 +195,84 @@ export default function ProfileScreen() {
           Made for the places worth remembering.
         </Text>
       </ScrollView>
+
+      {/* Custom Logout Confirmation Modal */}
+      <Modal
+        visible={showLogoutModal}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => {
+          if (!isLoggingOut) {
+            setShowLogoutModal(false);
+          }
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            {/* Close Button */}
+            <Pressable
+              style={styles.modalCloseButton}
+              onPress={() => setShowLogoutModal(false)}
+              disabled={isLoggingOut}
+            >
+              <X size={20} color="#64748B" />
+            </Pressable>
+
+            {/* Logout Icon */}
+            <View style={styles.modalIconContainer}>
+              <LogOut size={32} color="#DC2626" />
+            </View>
+
+            {/* Modal Content */}
+            <Text style={styles.modalTitle}>Log Out?</Text>
+
+            <Text style={styles.modalMessage}>
+              Are you sure you want to log out of your PlaceSaver account?
+            </Text>
+
+            <View style={styles.modalInfo}>
+              <ShieldCheck size={16} color="#0D9488" />
+              <Text style={styles.modalInfoText}>
+                Your saved places will remain in your account.
+              </Text>
+            </View>
+
+            {/* Modal Actions */}
+            <View style={styles.modalActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.cancelButton,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => setShowLogoutModal(false)}
+                disabled={isLoggingOut}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.confirmLogoutButton,
+                  pressed && styles.pressed,
+                  isLoggingOut && styles.disabledButton,
+                ]}
+                onPress={performLogout}
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <>
+                    <LogOut size={17} color="#FFFFFF" />
+                    <Text style={styles.confirmLogoutText}>Log Out</Text>
+                  </>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -455,11 +525,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-  },
-  logoutIcon: {
-    color: "#DC2626",
-    fontSize: 21,
-    marginRight: 10,
+    gap: 10,
   },
   logoutText: {
     color: "#DC2626",
@@ -477,5 +543,110 @@ const styles = StyleSheet.create({
     color: "#94A69F",
     fontSize: 11,
     marginTop: 22,
+  },
+
+  // Custom Logout Modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 22,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 390,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 25,
+    padding: 25,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E3ECE8",
+  },
+  modalCloseButton: {
+    position: "absolute",
+    top: 15,
+    right: 15,
+    width: 35,
+    height: 35,
+    borderRadius: 12,
+    backgroundColor: "#F1F5F4",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  modalIconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    backgroundColor: "#FFF1F0",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
+    marginBottom: 18,
+  },
+  modalTitle: {
+    fontSize: 23,
+    fontWeight: "900",
+    color: "#153D35",
+    marginBottom: 9,
+  },
+  modalMessage: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: "#82918C",
+    textAlign: "center",
+    marginBottom: 19,
+    paddingHorizontal: 5,
+  },
+  modalInfo: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#EAF7F4",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 23,
+    gap: 8,
+  },
+  modalInfoText: {
+    color: "#28796D",
+    fontSize: 11,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  modalActions: {
+    width: "100%",
+    flexDirection: "row",
+    gap: 11,
+  },
+  cancelButton: {
+    flex: 1,
+    minHeight: 49,
+    borderRadius: 13,
+    backgroundColor: "#F1F5F4",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cancelButtonText: {
+    color: "#45645B",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  confirmLogoutButton: {
+    flex: 1,
+    minHeight: 49,
+    borderRadius: 13,
+    backgroundColor: "#DC2626",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  confirmLogoutText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
   },
 });
