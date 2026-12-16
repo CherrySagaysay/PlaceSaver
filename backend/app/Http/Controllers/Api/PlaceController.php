@@ -7,29 +7,35 @@ use App\Models\Place;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Events\PlaceChanged;
+use App\Http\Resources\PlaceResource;
+use App\Traits\ApiResponseTrait;
 
 class PlaceController extends Controller
 {
+    use ApiResponseTrait;
+
+    /**
+     * Display all places belonging to the authenticated user.
+     */
     public function index(Request $request)
     {
         $places = $request->user()
             ->places()
             ->latest()
-            ->get()
-            ->map(function ($place) use ($request) {
-                $place->image_url = $place->image_path
-                    ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
-                    : null;
+            ->get();
 
-                return $place;
-            });
-
-        return response()->json([
-            'message' => 'Places retrieved successfully.',
-            'places' => $places,
-        ]);
+        return $this->successResponse(
+            'Places retrieved successfully.',
+            [
+                'places' => PlaceResource::collection($places)
+                    ->resolve($request),
+            ]
+        );
     }
 
+    /**
+     * Store a newly created place.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -49,11 +55,9 @@ class PlaceController extends Controller
 
         $validated['notes'] = $validated['notes'] ?? '';
 
-        $place = $request->user()->places()->create($validated);
-
-        $place->image_url = $place->image_path
-            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
-            : null;
+        $place = $request->user()
+            ->places()
+            ->create($validated);
 
         broadcast(new PlaceChanged(
             userId: (int) $request->user()->id,
@@ -62,28 +66,37 @@ class PlaceController extends Controller
             place: $place->toArray()
         ));
 
-        return response()->json([
-            'message' => 'Place created successfully.',
-            'place' => $place,
-        ], 201);
+        return $this->successResponse(
+            'Place created successfully.',
+            [
+                'place' => (new PlaceResource($place))
+                    ->resolve($request),
+            ],
+            201
+        );
     }
 
+    /**
+     * Display a specific place.
+     */
     public function show(Request $request, Place $place)
     {
         $place = $request->user()
             ->places()
             ->findOrFail($place->id);
 
-        $place->image_url = $place->image_path
-            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
-            : null;
-
-        return response()->json([
-            'message' => 'Place retrieved successfully.',
-            'place' => $place,
-        ]);
+        return $this->successResponse(
+            'Place retrieved successfully.',
+            [
+                'place' => (new PlaceResource($place))
+                    ->resolve($request),
+            ]
+        );
     }
 
+    /**
+     * Update an existing place.
+     */
     public function update(Request $request, Place $place)
     {
         $place = $request->user()
@@ -111,9 +124,7 @@ class PlaceController extends Controller
 
         $place->update($validated);
 
-        $place->image_url = $place->image_path
-            ? $request->getSchemeAndHttpHost() . Storage::url($place->image_path)
-            : null;
+        $place->refresh();
 
         broadcast(new PlaceChanged(
             userId: (int) $request->user()->id,
@@ -122,12 +133,18 @@ class PlaceController extends Controller
             place: $place->toArray()
         ));
 
-        return response()->json([
-            'message' => 'Place updated successfully.',
-            'place' => $place,
-        ]);
+        return $this->successResponse(
+            'Place updated successfully.',
+            [
+                'place' => (new PlaceResource($place))
+                    ->resolve($request),
+            ]
+        );
     }
 
+    /**
+     * Delete an existing place.
+     */
     public function destroy(Request $request, Place $place)
     {
         $place = $request->user()
@@ -138,16 +155,19 @@ class PlaceController extends Controller
             Storage::disk('public')->delete($place->image_path);
         }
 
+        $placeId = (int) $place->id;
+        $userId = (int) $request->user()->id;
+
         $place->delete();
 
         broadcast(new PlaceChanged(
-            userId: (int) $request->user()->id,
+            userId: $userId,
             action: 'deleted',
-            placeId: (int) $place->id
+            placeId: $placeId
         ));
 
-        return response()->json([
-            'message' => 'Place deleted successfully.',
-        ]);
+        return $this->successResponse(
+            'Place deleted successfully.'
+        );
     }
 }
