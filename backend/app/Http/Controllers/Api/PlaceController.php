@@ -111,6 +111,10 @@ class PlaceController extends Controller
             'image' => ['sometimes', 'nullable', 'image', 'max:5120'],
         ]);
 
+        if (array_key_exists('notes', $validated)) {
+            $validated['notes'] = $validated['notes'] ?? '';
+        }
+
         if ($request->hasFile('image')) {
             if ($place->image_path) {
                 Storage::disk('public')->delete($place->image_path);

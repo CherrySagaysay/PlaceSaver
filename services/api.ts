@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { getToken } from "./tokenStorage";
 
-export const API_URL = "http://10.111.182.142:8000/api";
+export const API_URL = "http://192.168.254.190:8000/api";
 
 export class ApiError extends Error {
     status: number;

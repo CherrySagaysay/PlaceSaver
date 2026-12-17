@@ -101,7 +101,7 @@ function appendPlaceFields(
     }
 
     if (place.notes !== undefined) {
-        formData.append("notes", place.notes);
+        formData.append("notes", place.notes ?? "");
     }
 }
 
@@ -175,7 +175,7 @@ export async function createPlace(
                 name: place.name,
                 address: place.address,
                 category: place.category,
-                notes: place.notes,
+                notes: place.notes ?? "",
             }),
         });
 
@@ -228,7 +228,7 @@ export async function updatePlace(
                     ...(place.name !== undefined && { name: place.name }),
                     ...(place.address !== undefined && { address: place.address }),
                     ...(place.category !== undefined && { category: place.category }),
-                    ...(place.notes !== undefined && { notes: place.notes }),
+                    ...(place.notes !== undefined && { notes: place.notes ?? "", }),
                 },
             }
         );
@@ -248,7 +248,7 @@ export async function updatePlace(
                 name: place.name,
                 address: place.address,
                 category: place.category,
-                notes: place.notes,
+                notes: place.notes ?? "",
             }),
         });
 
